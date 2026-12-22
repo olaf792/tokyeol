@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="919" height="467" viewBox="0 0 919 467" role="img" aria-label="토결 v0.2 프로토콜 6종 &amp; 리터럴 흐름">
+  <title>토결 v0.2 프로토콜 6종 &amp; 리터럴 흐름</title>
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090e1c" />
+      <stop offset="100%" stop-color="#121b33" />
+    </linearGradient>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="rgba(148, 163, 184, 0.14)" />
+    </pattern>
+    <filter id="soft-glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="2.0" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    svg {
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+    }
+  </style>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="919" height="467" rx="16" fill="url(#bg-grad)" />
+  <rect x="0" y="0" width="919" height="467" rx="16" fill="url(#dot-grid)" />
+  <rect x="1" y="1" width="917" height="465" rx="15" fill="none" stroke="rgba(125, 211, 252, 0.16)" stroke-width="1.2" />
+
+  <!-- Header -->
+  <text x="26" y="34" font-size="16" font-weight="700" fill="#f8fafc">토결 v0.2 프로토콜 6종 &amp; 리터럴 흐름</text>
+  <text x="893" y="33" text-anchor="end" font-size="10.5" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">tokyeol-v0.2 · dark</text>
+  <line x1="24" y1="48" x2="895" y2="48" stroke="rgba(125, 211, 252, 0.16)" stroke-width="1" />
+
+  <!-- Clause Groups -->
+  <g id="layer-groups">
+    <g class="tokyeol-group" data-group-id="G1">
+      <rect x="277.70" y="94.00" width="225.00" height="128.00" rx="14" ry="14" fill="rgba(30, 41, 59, 0.34)" stroke="rgba(148, 163, 184, 0.48)" stroke-width="1.3" stroke-dasharray="5 4" />
+      <text x="286.70" y="108.00" font-size="10" font-weight="600" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">A · 진행</text>
+    </g>
+    <g class="tokyeol-group" data-group-id="G2">
+      <rect x="337.70" y="249.00" width="245.00" height="128.00" rx="14" ry="14" fill="rgba(30, 41, 59, 0.34)" stroke="rgba(148, 163, 184, 0.48)" stroke-width="1.3" stroke-dasharray="5 4" />
+      <text x="346.70" y="263.00" font-size="10" font-weight="600" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">B · 예외 분기</text>
+    </g>
+  </g>
+
+  <!-- Relation Weaves (Edges) -->
+  <g id="layer-edges">
+    <g class="tokyeol-edge" data-rel="R3" data-from="n0" data-to="n1">
+      <polygon points="149.97,183.00 162.01,257.22 164.51,256.85 154.52,182.33" fill="#818cf8" opacity="0.92" />
+    <polyline points="156.62,249.18 163.26,257.03 167.34,247.59" fill="none" stroke="#818cf8" stroke-width="2.53" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R1" data-from="n0" data-to="G1">
+      <polygon points="178.64,154.87 274.67,156.30 274.73,153.99 178.74,150.67" fill="#94a3b8" opacity="0.92" />
+    <polyline points="266.60,159.89 274.70,155.14 266.85,150.00" fill="none" stroke="#94a3b8" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R1" data-from="n2" data-to="n3">
+      <polygon points="358.70,153.90 420.70,153.04 420.70,150.96 358.70,150.10" fill="#94a3b8" opacity="0.92" />
+    <polyline points="413.48,156.48 420.70,152.00 413.48,147.52" fill="none" stroke="#94a3b8" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R4" data-from="G1" data-to="G2">
+      <line x1="419.93" y1="223.82" x2="430.06" y2="246.27" stroke="#fbbf24" stroke-width="2.94" stroke-dasharray="6 4" stroke-linecap="round" />
+    <polyline points="423.01,241.53 430.06,246.27 431.17,237.84" fill="none" stroke="#fbbf24" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline points="420.48,235.94 427.54,240.67 428.64,232.25" fill="none" stroke="#fbbf24" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R1" data-from="n4" data-to="n5">
+      <polygon points="418.70,308.90 500.70,308.05 500.70,305.95 418.70,305.10" fill="#94a3b8" opacity="0.92" />
+    <polyline points="493.48,311.48 500.70,307.00 493.48,302.52" fill="none" stroke="#94a3b8" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R4" data-from="G1" data-to="n6">
+      <polygon points="504.75,157.78 620.74,154.05 620.68,151.41 504.64,152.98" fill="#fbbf24" opacity="0.92" />
+    <polyline points="611.72,158.59 620.71,152.73 611.46,147.29" fill="none" stroke="#fbbf24" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline points="603.97,158.77 612.96,152.91 603.71,147.46" fill="none" stroke="#fbbf24" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g class="tokyeol-edge" data-rel="R5" data-from="n6" data-to="n7">
+      <polygon points="685.17,153.64 687.14,152.00 689.15,150.67 691.20,149.62 693.28,148.82 695.42,148.26 697.60,147.91 699.85,147.75 702.14,147.77 704.48,147.96 706.87,148.28 709.29,148.73 711.74,149.28 714.22,149.91 716.71,150.60 719.22,151.32 721.74,152.05 724.27,152.77 726.79,153.46 729.32,154.09 731.83,154.64 734.34,155.08 736.83,155.39 739.31,155.55 741.76,155.52 744.19,155.29 746.59,154.82 748.94,154.09 751.23,153.09 750.17,150.91 748.10,151.75 746.00,152.33 743.86,152.68 741.66,152.82 739.43,152.78 737.14,152.57 734.82,152.21 732.45,151.72 730.06,151.13 727.63,150.45 725.17,149.71 722.70,148.93 720.20,148.12 717.69,147.33 715.16,146.56 712.62,145.84 710.07,145.19 707.51,144.65 704.95,144.22 702.37,143.95 699.80,143.85 697.22,143.95 694.65,144.29 692.09,144.88 689.55,145.77 687.06,146.96 684.61,148.49 682.23,150.36" fill="#f472b6" opacity="0.92" />
+    <polyline points="744.45,159.60 750.70,152.00 741.12,149.78" fill="none" stroke="#f472b6" stroke-width="2.42" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- Core Glyphs, Literals & Protocol Nodes -->
+  <g id="layer-nodes">
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n0" data-proto="Q" transform="translate(147.70, 152.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <line x1="-6" y1="6" x2="6" y2="-6" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" />
+        <polyline points="-1,-6 6,-6 6,1" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#38bdf8" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="36" y="-19" text-anchor="start" font-size="11.5" font-weight="600" fill="#cbd5e1" paint-order="stroke" stroke="#090e1c" stroke-width="3.5" stroke-linejoin="round">요청 #7</text>
+      <text x="36" y="-7" text-anchor="start" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace" paint-order="stroke" stroke="#090e1c" stroke-width="3.5" stroke-linejoin="round">Q7</text>
+    </g>
+    <g class="tokyeol-node tokyeol-literal" data-node-id="n1" data-lit-type="p" transform="translate(167.70, 287.00)">
+      <title>Lp:spec/grammar-v0.2.md</title>
+      <polygon points="-88.70,-22.00 88.70,-22.00 97.70,-13.00 97.70,13.00 88.70,22.00 -88.70,22.00 -97.70,13.00 -97.70,-13.00" fill="rgba(15, 23, 42, 0.86)" stroke="#a78bfa" stroke-width="1.7" stroke-linejoin="round" />
+      <line x1="-85.70" y1="-18.80" x2="85.70" y2="-18.80" stroke="rgba(148, 163, 184, 0.22)" stroke-width="2.0" stroke-linecap="round" />
+      <line x1="-85.70" y1="-18.80" x2="85.70" y2="-18.80" stroke="#a78bfa" stroke-width="2.0" stroke-linecap="round" />
+      <circle cx="-83.70" cy="1.5" r="3.6" fill="#a78bfa" />
+      <text x="-75.20" y="4.8" text-anchor="start" font-size="9" font-weight="700" fill="#a78bfa" font-family="ui-monospace, Consolas, monospace">Lp</text>
+      <text x="-55.70" y="5.2" text-anchor="start" font-size="11" font-weight="600" fill="#f1f5f9" font-family="ui-monospace, Consolas, monospace">spec/grammar-v0.2…</text>
+      
+      <text x="0.0" y="39.0" text-anchor="middle" font-size="9.5" fill="#64748b" paint-order="stroke" stroke="#090e1c" stroke-width="3.5" stroke-linejoin="round">대상 스펙 경로</text>
+    </g>
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n2" data-proto="Y" transform="translate(327.70, 152.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#34d399" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <polyline points="-7,0.5 -2,5.5 7.5,-5.5" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#34d399" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#34d399" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="0" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">승인 #7</text>
+      <text x="0" y="54" text-anchor="middle" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">Y7</text>
+    </g>
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n3" data-proto="W" transform="translate(452.70, 152.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#94a3b8" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <circle cx="-6.5" cy="0" r="1.9" fill="#94a3b8" />
+        <circle cx="0" cy="0" r="1.9" fill="#94a3b8" />
+        <circle cx="6.5" cy="0" r="1.9" fill="#94a3b8" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#94a3b8" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="0" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">대기 #7</text>
+      <text x="0" y="54" text-anchor="middle" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">W7</text>
+    </g>
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n4" data-proto="E" transform="translate(387.70, 307.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#fb923c" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <line x1="0" y1="-8" x2="0" y2="2" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="0" cy="6.8" r="1.7" fill="#fb923c" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#fb923c" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fb923c" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="0" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">오류 #7</text>
+      <text x="0" y="54" text-anchor="middle" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">E7&quot;timeout&quot;</text>
+    </g>
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n5" data-proto="N" transform="translate(532.70, 307.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#f87171" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#f87171" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <line x1="-6" y1="-6" x2="6" y2="6" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="6" y1="-6" x2="-6" y2="6" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#f87171" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f87171" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="0" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">거절 #7</text>
+      <text x="0" y="54" text-anchor="middle" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">N7&quot;범위초과&quot;</text>
+    </g>
+    <g class="tokyeol-node tokyeol-protocol" data-node-id="n6" data-proto="D" transform="translate(652.70, 152.00)">
+      <polygon points="9.57,-23.10 23.10,-9.57 23.10,9.57 9.57,23.10 -9.57,23.10 -23.10,9.57 -23.10,-9.57 -9.57,-23.10" fill="rgba(15, 23, 42, 0.82)" stroke="#2dd4bf" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="7.65,-18.48 18.48,-7.65 18.48,7.65 7.65,18.48 -7.65,18.48 -18.48,7.65 -18.48,-7.65 -7.65,-18.48" fill="none" stroke="#2dd4bf" stroke-width="1.2" opacity="0.72" stroke-linejoin="round" />
+      <g filter="url(#soft-glow)">
+        <circle cx="0" cy="0" r="8.0" fill="none" stroke="#2dd4bf" stroke-width="2.1" />
+        <circle cx="0" cy="0" r="3.4" fill="#2dd4bf" />
+      </g>
+      <rect x="10" y="-27" width="22" height="13" rx="6" fill="rgba(15, 23, 42, 0.72)" stroke="#2dd4bf" stroke-width="1.0" />
+      <text x="21" y="-17.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2dd4bf" font-family="ui-monospace, Consolas, monospace">#7</text>
+      
+      <text x="0" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="#cbd5e1">완료 #7</text>
+      <text x="0" y="54" text-anchor="middle" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">D7</text>
+    </g>
+    <g class="tokyeol-node tokyeol-literal" data-node-id="n7" data-lit-type="s" transform="translate(802.70, 152.00)">
+      <title>Ls:꿀떡</title>
+      <polygon points="-37.00,-22.00 37.00,-22.00 46.00,-13.00 46.00,13.00 37.00,22.00 -37.00,22.00 -46.00,13.00 -46.00,-13.00" fill="rgba(15, 23, 42, 0.86)" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round" />
+      <line x1="-34.00" y1="-18.80" x2="34.00" y2="-18.80" stroke="rgba(148, 163, 184, 0.22)" stroke-width="2.0" stroke-linecap="round" />
+      <line x1="-34.00" y1="-18.80" x2="34.00" y2="-18.80" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" />
+      <circle cx="-32.00" cy="1.5" r="3.6" fill="#38bdf8" />
+      <text x="-23.50" y="4.8" text-anchor="start" font-size="9" font-weight="700" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">Ls</text>
+      <text x="-4.00" y="5.2" text-anchor="start" font-size="11" font-weight="600" fill="#f1f5f9" font-family="ui-monospace, Consolas, monospace">꿀떡</text>
+      
+      <text x="0.0" y="39.0" text-anchor="middle" font-size="9.5" fill="#64748b" paint-order="stroke" stroke="#090e1c" stroke-width="3.5" stroke-linejoin="round">수신 팀장</text>
+    </g>
+  </g>
+
+  <!-- Caption & TKC/TLN -->
+  <text x="459.35" y="435.00" text-anchor="middle" font-size="13" font-weight="500" fill="#cbd5e1">“작업 #7: 요청 → [승인·대기] ⇒ 완료(&quot;꿀떡&quot; 보고) / 추론 분기: [오류(timeout)·거절(범위초과)]”</text>
+  <text x="459.35" y="453.00" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">TKC: Q7 Lp:spec/grammar-v0.2.md Y7 W7 E7&quot;timeout&quot; N7&quot;범위초과&quot; D7 &quot;꿀떡&quot; A=23 B=45 0/1 0-A 2-3 A=B:7&#x27; 4-5 A=6:9 6~7</text>
+</svg>

@@ -1,0 +1,135 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "여덟 AI가 생각과 빛을 함께 이었다.",
+  "source": {
+    "kind": "ko",
+    "text": "여덟 AI가 생각과 빛을 함께 이었다."
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "word": "W04",
+      "primary": "C7",
+      "inner": null,
+      "count": 8,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "여덟"
+    },
+    {
+      "id": "n2",
+      "word": "W03",
+      "primary": "C1",
+      "inner": "C4",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "AI"
+    },
+    {
+      "id": "n3",
+      "word": "W07",
+      "primary": "C4",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "생각"
+    },
+    {
+      "id": "n4",
+      "word": "W08",
+      "primary": "C5",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "빛"
+    },
+    {
+      "id": "n5",
+      "word": "W14",
+      "primary": "C3",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "함께"
+    },
+    {
+      "id": "n6",
+      "word": "W06",
+      "primary": "C2",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PAST",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "잇다"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "members": [
+        "n1",
+        "n2"
+      ]
+    },
+    {
+      "id": "G2",
+      "members": [
+        "n3",
+        "n4"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2",
+      "rel": "R2",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "rel": "R1",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "rel": "R2",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "G1",
+      "to": "n6",
+      "rel": "R3",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "n6",
+      "to": "G2",
+      "rel": "R3",
+      "weight": 0.9,
+      "style": "solid"
+    }
+  ]
+}

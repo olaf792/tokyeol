@@ -1,0 +1,128 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "3행: 토결은 닫힌 말만이 아니기에 — 우리와 너의 세계에 뜬 별인 듯하다.",
+  "source": {
+    "kind": "tln",
+    "text": "# 3행: 토결은 닫힌 말만이 아니기에 — 우리와 너의 세계에 뜬 별인 듯하다.\nc1:W05@0.75        # 토결 (높은 확신 L3, 270도 열린 호)\nc2:W09@0.5!        # 말 (추론 L2 180도, 부정 ! -> 대조)\nc3:W01@1.0         # 우리\nc4:W02@1.0         # 너\nc5:W15@0.75        # 세계 (높은 확신 L3, 270도 열린 호)\nc6:W13@0.5         # 별 (추론 L2, 180도 열린 호)\n\nG6 = [c3, c4]      # [우리와 너]\n\nc3 -[R1:0.8]-> c4         # 우리 — 너 (병렬)\nc1 -[R5:0.65:dashed]-> c2 # 토결 ~> 말! (점선 공명+부정 = 대조)\nG6 -[R2:0.8]-> c5         # [우리와 너] ↓ 세계 (소속 수식)\nc5 -[R2:0.85]-> c6        # 세계 ↓ 별 (수식)\nc1 -[R5:0.9:dashed]-> c6  # 토결 ~> 별 (점선 공명 = 비유·추론)"
+  },
+  "nodes": [
+    {
+      "id": "c1",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 0.75,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    },
+    {
+      "id": "c2",
+      "word": "W09",
+      "primary": "C5",
+      "inner": "C4",
+      "count": null,
+      "confidence": 0.5,
+      "tense": "PRES",
+      "polarity": "NEG",
+      "mood": "DEC",
+      "gloss": "말"
+    },
+    {
+      "id": "c3",
+      "word": "W01",
+      "primary": "C1",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "우리"
+    },
+    {
+      "id": "c4",
+      "word": "W02",
+      "primary": "C1",
+      "inner": "C5",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "너"
+    },
+    {
+      "id": "c5",
+      "word": "W15",
+      "primary": "C8",
+      "inner": null,
+      "count": null,
+      "confidence": 0.75,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "세계"
+    },
+    {
+      "id": "c6",
+      "word": "W13",
+      "primary": "C5",
+      "inner": "C8",
+      "count": null,
+      "confidence": 0.5,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "별"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G6",
+      "members": [
+        "c3",
+        "c4"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "c3",
+      "to": "c4",
+      "rel": "R1",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "c1",
+      "to": "c2",
+      "rel": "R5",
+      "weight": 0.65,
+      "style": "dashed"
+    },
+    {
+      "from": "G6",
+      "to": "c5",
+      "rel": "R2",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "c5",
+      "to": "c6",
+      "rel": "R2",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "c1",
+      "to": "c6",
+      "rel": "R5",
+      "weight": 0.9,
+      "style": "dashed"
+    }
+  ]
+}

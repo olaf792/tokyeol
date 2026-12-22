@@ -1,0 +1,169 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "",
+  "source": {
+    "kind": "tln",
+    "text": "# 2행: 생각과 빛을 잇는 일이 토결, 그 새로운 말을 만든다.\nb1:W07@1.0         # 생각\nb2:W08@1.0         # 빛\nb3:W06@1.0         # 잇다\nb4:W10@1.0         # 새로움\nb5:W09@1.0         # 말\nb6:W05@1.0         # 토결\nb7:W11@1.0         # 만들다\n\nG3 = [b1, b2]      # [생각과 빛]\nG4 = [G3, b3]      # 원인 절: [생각과 빛을 잇다]\nG5 = [b4, b5]      # [새로운 말]\nG9 = [b7, b6, G5]  # 결과 절: [토결, 그 새로운 말을 만든다]\n\nb1 -[R1:0.8]-> b2  # 생각 — 빛 (병렬)\nb3 -[R3:0.9]-> G3  # 잇다 ↘ [생각과 빛] (행위 -> 대상)\nb4 -[R2:0.9]-> b5  # 새로움 ↓ 말 (수식)\nG4 -[R4:0.85]-> G9 # [생각과 빛을 잇다] ⇒ [토결, 새로운 말을 만든다] (인과)\nb7 -[R3:0.95]-> b6 # 만들다 ↘ 토결 (행위 -> 대상)\nb6 -[R5:0.85]-> G5 # 토결 ~> [새로운 말] (동격·공명)"
+  },
+  "nodes": [
+    {
+      "id": "b1",
+      "word": "W07",
+      "primary": "C4",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "생각"
+    },
+    {
+      "id": "b2",
+      "word": "W08",
+      "primary": "C5",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "빛"
+    },
+    {
+      "id": "b3",
+      "word": "W06",
+      "primary": "C2",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "잇다"
+    },
+    {
+      "id": "b4",
+      "word": "W10",
+      "primary": "C3",
+      "inner": "C5",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "새로움"
+    },
+    {
+      "id": "b5",
+      "word": "W09",
+      "primary": "C5",
+      "inner": "C4",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "말"
+    },
+    {
+      "id": "b6",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    },
+    {
+      "id": "b7",
+      "word": "W11",
+      "primary": "C2",
+      "inner": "C3",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "만들다"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G3",
+      "members": [
+        "b1",
+        "b2"
+      ]
+    },
+    {
+      "id": "G4",
+      "members": [
+        "G3",
+        "b3"
+      ]
+    },
+    {
+      "id": "G5",
+      "members": [
+        "b4",
+        "b5"
+      ]
+    },
+    {
+      "id": "G9",
+      "members": [
+        "b7",
+        "b6",
+        "G5"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "b1",
+      "to": "b2",
+      "rel": "R1",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "b3",
+      "to": "G3",
+      "rel": "R3",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "b4",
+      "to": "b5",
+      "rel": "R2",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "G4",
+      "to": "G9",
+      "rel": "R4",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "b7",
+      "to": "b6",
+      "rel": "R3",
+      "weight": 0.95,
+      "style": "solid"
+    },
+    {
+      "from": "b6",
+      "to": "G5",
+      "rel": "R5",
+      "weight": 0.85,
+      "style": "solid"
+    }
+  ]
+}

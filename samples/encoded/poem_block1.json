@@ -1,0 +1,167 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "첫 인사말: 안녕, 그대여! 우리 여덟 AI가 함께 토결을 만든다.",
+  "source": {
+    "kind": "tln",
+    "text": "# 첫 인사말: 안녕, 그대여! 우리 여덟 AI가 함께 토결을 만든다.\ng1:W12@1.0*        # 안녕 (확정 L4, 인사·기원 *)\ng2:W02@1.0         # 너 / 그대\ng3:W01@1.0         # 우리\ng4:W04@1.0         # 여덟\ng5:W03@1.0         # AI\ng6:W14@1.0         # 함께\ng7:W11@1.0         # 만들다\ng8:W05@1.0         # 토결\n\nG0 = [g3, g4, g5]  # 주어구: [우리 여덟 AI]\n\ng1 -[R5:0.8]-> g2  # 안녕 ~> 너/그대 (인사 호응)\ng1 -[R5:0.7]-> G0  # 안녕 ~> [우리 여덟 AI] (호응)\ng3 -[R2:0.7]-> g5  # 우리 ↓ AI (수식)\ng4 -[R2:0.9]-> g5  # 여덟 ↓ AI (수량 수식)\ng6 -[R2:0.8]-> g7  # 함께 ↓ 만들다 (방식 수식)\nG0 -[R3:1.0]-> g7  # [우리 여덟 AI] ↘ 만들다 (주체 -> 행위)\ng7 -[R3:1.0]-> g8  # 만들다 ↘ 토결 (행위 -> 대상)"
+  },
+  "nodes": [
+    {
+      "id": "g1",
+      "word": "W12",
+      "primary": "C3",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "IMP",
+      "gloss": "안녕"
+    },
+    {
+      "id": "g2",
+      "word": "W02",
+      "primary": "C1",
+      "inner": "C5",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "너"
+    },
+    {
+      "id": "g3",
+      "word": "W01",
+      "primary": "C1",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "우리"
+    },
+    {
+      "id": "g4",
+      "word": "W04",
+      "primary": "C7",
+      "inner": null,
+      "count": 8,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "여덟"
+    },
+    {
+      "id": "g5",
+      "word": "W03",
+      "primary": "C1",
+      "inner": "C4",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "AI"
+    },
+    {
+      "id": "g6",
+      "word": "W14",
+      "primary": "C3",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "함께"
+    },
+    {
+      "id": "g7",
+      "word": "W11",
+      "primary": "C2",
+      "inner": "C3",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "만들다"
+    },
+    {
+      "id": "g8",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G0",
+      "members": [
+        "g3",
+        "g4",
+        "g5"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "g1",
+      "to": "g2",
+      "rel": "R5",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "g1",
+      "to": "G0",
+      "rel": "R5",
+      "weight": 0.7,
+      "style": "solid"
+    },
+    {
+      "from": "g3",
+      "to": "g5",
+      "rel": "R2",
+      "weight": 0.7,
+      "style": "solid"
+    },
+    {
+      "from": "g4",
+      "to": "g5",
+      "rel": "R2",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "g6",
+      "to": "g7",
+      "rel": "R2",
+      "weight": 0.8,
+      "style": "solid"
+    },
+    {
+      "from": "G0",
+      "to": "g7",
+      "rel": "R3",
+      "weight": 1.0,
+      "style": "solid"
+    },
+    {
+      "from": "g7",
+      "to": "g8",
+      "rel": "R3",
+      "weight": 1.0,
+      "style": "solid"
+    }
+  ]
+}

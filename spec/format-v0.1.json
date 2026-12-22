@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tokyeol-v0.1",
+  "title": "Tokyeol (토결) JSON IR v0.1",
+  "description": "토결 문장의 표준 중간 표현. grammar-v0.1.md 7.2절 기준. 인코더 출력 = 디코더·SVG 렌더러 입력.",
+  "type": "object",
+  "required": ["spec", "nodes", "edges"],
+  "properties": {
+    "spec": { "const": "tokyeol-v0.1" },
+    "title": { "type": "string", "description": "문장 제목/캡션(보통 한국어 원문)" },
+    "source": {
+      "type": "object",
+      "description": "인코더 메타데이터(선택)",
+      "properties": {
+        "kind": { "enum": ["ko", "tln", "json"] },
+        "text": { "type": "string" }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "groups": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z]\\w*$" },
+    "atom": {
+      "description": "핵 8종: C1 ENT 원 · C2 ACT 마름모 · C3 STA 삼각형 · C4 MND 육각형 · C5 SIG 네꼭지별 · C6 REL 이중 결파형 · C7 NUM 정사각형 · C8 SPC 열린 아치",
+      "enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "word", "primary", "confidence", "tense", "polarity", "mood"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "word": {
+          "description": "어휘 ID(W01~W15) 또는 직접 조합 코드(CX, CX+CY, C7:n)",
+          "type": "string",
+          "pattern": "^(W\\d{2}|C[1-8](\\+C[1-8]|:\\d+)?)$"
+        },
+        "primary": { "$ref": "#/$defs/atom" },
+        "inner": { "anyOf": [{ "$ref": "#/$defs/atom" }, { "type": "null" }] },
+        "count": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "gloss": { "type": "string", "description": "한국어 뜻(선택, 디코더 편의용)" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0 },
+        "tense": { "enum": ["PAST", "PRES", "FUT"], "default": "PRES" },
+        "polarity": { "enum": ["POS", "NEG"], "default": "POS" },
+        "mood": { "enum": ["DEC", "INT", "IMP"], "default": "DEC" }
+      },
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "members"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^G\\d+$" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "rel", "weight", "style"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "rel": {
+          "description": "R1 PAR 나열(0°) · R2 MOD 수식(90°↓, 수식어→피수식어) · R3 ACT 작용(+30°, 주체→행위→대상) · R4 CAU 인과(+45°, 원인→결과) · R5 RES 공명/비유/호격(곡선)",
+          "enum": ["R1", "R2", "R3", "R4", "R5"]
+        },
+        "weight": { "type": "number", "minimum": 0.1, "maximum": 1.0, "default": 0.7 },
+        "style": { "enum": ["solid", "dashed"], "default": "solid" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-integrity-rules": [
+    "nodes[].id 와 groups[].id 는 서로 겹치지 않는 고유값",
+    "edges[].from/to 와 groups[].members 는 존재하는 node 또는 group id 를 참조",
+    "word 가 Wxx 이면 primary/inner/count 는 grammar-v0.1.md 3.2절 어휘표와 일치",
+    "확신도 표준 단계: L0=0.00 L1=0.25 L2=0.50 L3=0.75 L4=1.00 (arc_deg = round(confidence*360))"
+  ]
+}

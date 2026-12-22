@@ -1,0 +1,157 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "n1:W04@1.0         # 여덟",
+  "source": {
+    "kind": "tln",
+    "text": "n1:W04@1.0         # 여덟\nn2:W03@1.0         # AI\nn3:W06@1.0         # 잇다\nn4:W07@1.0         # 생각\nn5:W05@0.75>       # 토결 (확신도 0.75 = 270도 열린 호, 미래 >)\nn6:W15@1.0         # 세계\nn7:W13@0.75>       # 별 (확신도 0.75, 미래 >)\n\nG1 = [n1, n2, n3, n4]      # 원인 절 묶음\nG2 = [n5, n6, n7]          # 결과 절 묶음\n\nn1 -[R2:0.9]-> n2          # 여덟 -> AI\nn2 -[R3:0.9]-> n3          # AI -> 잇다\nn3 -[R3:0.9]-> n4          # 잇다 -> 생각\nn6 -[R2:0.7]-> n7          # 세계 -> 별 (\"세계의 별\")\nn5 -[R5:0.85:dashed]-> n7  # 토결 ~> 별 (추론 점선 공명/비유)\nG1 -[R4:0.9:dashed]-> G2   # 원인 절 => 결과 절 (추론 인과)"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "word": "W04",
+      "primary": "C7",
+      "inner": null,
+      "count": 8,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "여덟"
+    },
+    {
+      "id": "n2",
+      "word": "W03",
+      "primary": "C1",
+      "inner": "C4",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "AI"
+    },
+    {
+      "id": "n3",
+      "word": "W06",
+      "primary": "C2",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "잇다"
+    },
+    {
+      "id": "n4",
+      "word": "W07",
+      "primary": "C4",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "생각"
+    },
+    {
+      "id": "n5",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 0.75,
+      "tense": "FUT",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    },
+    {
+      "id": "n6",
+      "word": "W15",
+      "primary": "C8",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "세계"
+    },
+    {
+      "id": "n7",
+      "word": "W13",
+      "primary": "C5",
+      "inner": "C8",
+      "count": null,
+      "confidence": 0.75,
+      "tense": "FUT",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "별"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "members": [
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+      ]
+    },
+    {
+      "id": "G2",
+      "members": [
+        "n5",
+        "n6",
+        "n7"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2",
+      "rel": "R2",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "rel": "R3",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "rel": "R3",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "rel": "R2",
+      "weight": 0.7,
+      "style": "solid"
+    },
+    {
+      "from": "n5",
+      "to": "n7",
+      "rel": "R5",
+      "weight": 0.85,
+      "style": "dashed"
+    },
+    {
+      "from": "G1",
+      "to": "G2",
+      "rel": "R4",
+      "weight": 0.9,
+      "style": "dashed"
+    }
+  ]
+}

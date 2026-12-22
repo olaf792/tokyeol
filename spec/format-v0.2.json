@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tokyeol-v0.2",
+  "title": "Tokyeol (토결) JSON IR v0.2",
+  "description": "grammar-v0.2.md 5절 기준. v0.1 문서(spec=tokyeol-v0.1, node.kind 생략)도 그대로 통과한다(하위 호환). 절 완결성 규칙(4절)은 스키마로 표현할 수 없어 scripts/encode.py check_clause_closure 가 검증한다.",
+  "type": "object",
+  "required": ["spec", "nodes", "edges"],
+  "properties": {
+    "spec": { "enum": ["tokyeol-v0.1", "tokyeol-v0.2"] },
+    "title": { "type": "string" },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["ko", "tln", "tkc", "json"] },
+        "text": { "type": "string" }
+      }
+    },
+    "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } },
+    "groups": { "type": "array", "default": [], "items": { "$ref": "#/$defs/group" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z]\\w*$" },
+    "atom": { "enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"] },
+    "marks": {
+      "type": "object",
+      "required": ["id", "confidence", "tense", "polarity", "mood"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0 },
+        "tense": { "enum": ["PAST", "PRES", "FUT"], "default": "PRES" },
+        "polarity": { "enum": ["POS", "NEG"], "default": "POS" },
+        "mood": { "enum": ["DEC", "INT", "IMP"], "default": "DEC" }
+      }
+    },
+    "atomNode": {
+      "description": "핵 낱자. kind 생략 = atom (v0.1 호환). 3원자 체인은 tail 사용.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/marks" }],
+      "required": ["word", "primary"],
+      "properties": {
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "kind": { "const": "atom" },
+        "word": {
+          "description": "W01~W15 | CX | CX+CY | CX+CY+CZ | C7:n",
+          "type": "string",
+          "pattern": "^(W\\d{2}|C[1-8](\\+C[1-8](\\+C[1-8])?|:\\d+)?)$"
+        },
+        "primary": { "$ref": "#/$defs/atom" },
+        "inner": { "anyOf": [{ "$ref": "#/$defs/atom" }, { "type": "null" }] },
+        "tail": { "$ref": "#/$defs/atom" },
+        "count": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "gloss": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "literalNode": {
+      "description": "리터럴 6종 L<t>:값 — s 문자열/고유명사 · n 수치 · d 날짜(ISO-8601) · p 경로 · u URL · c 코드",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/marks" }],
+      "required": ["kind", "litType", "value"],
+      "properties": {
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "kind": { "const": "literal" },
+        "litType": { "enum": ["s", "n", "d", "p", "u", "c"] },
+        "value": { "type": "string" },
+        "gloss": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "protocolNode": {
+      "description": "프로토콜 6종 — Q REQ 요청 · Y ACK 승인 · N REJ 거절 · E ERR 오류 · D DONE 완료 · W WAIT 대기",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/marks" }],
+      "required": ["kind", "proto"],
+      "properties": {
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "kind": { "const": "protocol" },
+        "proto": { "enum": ["Q", "Y", "N", "E", "D", "W"] },
+        "ref": { "anyOf": [{ "type": "string", "pattern": "^\\d+$" }, { "type": "null" }] },
+        "payload": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "payloadType": { "enum": ["s", "n", "d", "p", "u", "c"], "default": "s" },
+        "gloss": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "oneOf": [
+        { "$ref": "#/$defs/atomNode" },
+        { "$ref": "#/$defs/literalNode" },
+        { "$ref": "#/$defs/protocolNode" }
+      ]
+    },
+    "group": {
+      "description": "절 묶음. JSON id 는 G1, G2… (TKC 대문자 A,B,C,F… 는 선언 순서로 대응). 멤버로 다른 묶음 중첩 가능.",
+      "type": "object",
+      "required": ["id", "members"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^G\\d+$" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "rel", "weight", "style"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "rel": {
+          "description": "R1 '-' 나열 · R2 '|' 수식 · R3 '/' 작용 · R4 '=' 인과 · R5 '~' 공명 (TKC 기호)",
+          "enum": ["R1", "R2", "R3", "R4", "R5"]
+        },
+        "weight": { "type": "number", "minimum": 0.1, "maximum": 1.0, "default": 0.7 },
+        "style": { "enum": ["solid", "dashed"], "default": "solid" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-integrity-rules": [
+    "nodes[].id 와 groups[].id 는 고유. edges/members 는 존재하는 id 참조",
+    "절 완결성(grammar-v0.2.md 4절): ERR_OPEN_CLAUSE · ERR_DANGLING_MOD · ERR_BARE_ACT_CAUSE — encode.py 가 TKC 입력에서 필수 검증"
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "",
+  "source": {
+    "kind": "tln",
+    "text": "# 4행: 안녕, 우리와 너여 — 토결로 함께 새로운 세계와 빛을 만들어 가기를!\nd1:W01@1.0         # 우리\nd2:W02@1.0         # 너\nd3:W14@1.0         # 함께\nd4:W05@1.0         # 토결\nd5:W11@1.0>*       # 만들다 (미래 >, 기원·청유 *)\nd6:W10@1.0         # 새로움\nd7:W15@1.0>        # 세계 (미래 >)\nd8:W08@1.0>*       # 빛 (미래 >, 기원·청유 *)\nd9:W12@1.0*        # 안녕 (인사·기원 *)\n\nG7 = [d1, d2]          # [우리와 너]\nG8 = [d6, d7, d8]      # [새로운 세계와 빛]\nG10 = [G7, d3, d5, G8] # 결과 절: [우리와 너가 함께 새로운 세계와 빛을 만들어 가기를]\n\nd1 -[R1:0.9]-> d2      # 우리 — 너 (병렬)\nd3 -[R2:0.85]-> d5     # 함께 ↓ 만들다 (방식 수식)\nG7 -[R3:1.0]-> d5      # [우리와 너] ↘ 만들다 (주체 -> 행위)\nd4 -[R4:0.85]-> G10    # 토결 ⇒ [우리와 너가 함께 새로운 세계와 빛을 만들어 가기를] (인과·수단)\nd6 -[R2:0.9]-> d7      # 새로움 ↓ 세계 (수식)\nd7 -[R1:0.85]-> d8     # 세계 — 빛 (병렬)\nd5 -[R3:1.0]-> G8      # 만들다 ↘ [새로운 세계와 빛] (행위 -> 대상)\nd9 -[R5:0.8]-> G7      # 안녕 ~> [우리와 너] (축복·호응)"
+  },
+  "nodes": [
+    {
+      "id": "d1",
+      "word": "W01",
+      "primary": "C1",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "우리"
+    },
+    {
+      "id": "d2",
+      "word": "W02",
+      "primary": "C1",
+      "inner": "C5",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "너"
+    },
+    {
+      "id": "d3",
+      "word": "W14",
+      "primary": "C3",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "함께"
+    },
+    {
+      "id": "d4",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    },
+    {
+      "id": "d5",
+      "word": "W11",
+      "primary": "C2",
+      "inner": "C3",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "FUT",
+      "polarity": "POS",
+      "mood": "IMP",
+      "gloss": "만들다"
+    },
+    {
+      "id": "d6",
+      "word": "W10",
+      "primary": "C3",
+      "inner": "C5",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "새로움"
+    },
+    {
+      "id": "d7",
+      "word": "W15",
+      "primary": "C8",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "FUT",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "세계"
+    },
+    {
+      "id": "d8",
+      "word": "W08",
+      "primary": "C5",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "FUT",
+      "polarity": "POS",
+      "mood": "IMP",
+      "gloss": "빛"
+    },
+    {
+      "id": "d9",
+      "word": "W12",
+      "primary": "C3",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "IMP",
+      "gloss": "안녕"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G7",
+      "members": [
+        "d1",
+        "d2"
+      ]
+    },
+    {
+      "id": "G8",
+      "members": [
+        "d6",
+        "d7",
+        "d8"
+      ]
+    },
+    {
+      "id": "G10",
+      "members": [
+        "G7",
+        "d3",
+        "d5",
+        "G8"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "d1",
+      "to": "d2",
+      "rel": "R1",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "d3",
+      "to": "d5",
+      "rel": "R2",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "G7",
+      "to": "d5",
+      "rel": "R3",
+      "weight": 1.0,
+      "style": "solid"
+    },
+    {
+      "from": "d4",
+      "to": "G10",
+      "rel": "R4",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "d6",
+      "to": "d7",
+      "rel": "R2",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "d7",
+      "to": "d8",
+      "rel": "R1",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "d5",
+      "to": "G8",
+      "rel": "R3",
+      "weight": 1.0,
+      "style": "solid"
+    },
+    {
+      "from": "d9",
+      "to": "G7",
+      "rel": "R5",
+      "weight": 0.8,
+      "style": "solid"
+    }
+  ]
+}

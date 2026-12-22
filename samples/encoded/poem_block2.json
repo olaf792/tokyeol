@@ -1,0 +1,135 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "1행: 여덟 AI가 생각과 빛을 함께 이었다.",
+  "source": {
+    "kind": "tln",
+    "text": "# 1행: 여덟 AI가 생각과 빛을 함께 이었다.\na1:W04@1.0         # 여덟\na2:W03@1.0         # AI\na3:W07@1.0         # 생각\na4:W08@1.0         # 빛\na5:W14@1.0         # 함께\na6:W06@1.0<        # 잇다 (과거·완료 <)\n\nG1 = [a1, a2]      # [여덟 AI]\nG2 = [a3, a4]      # [생각과 빛]\n\na1 -[R2:0.9]-> a2  # 여덟 ↓ AI (수량 수식)\na3 -[R1:0.85]-> a4 # 생각 — 빛 (병렬)\na5 -[R2:0.75]-> a6 # 함께 ↓ 잇다 (방식 수식)\nG1 -[R3:0.95]-> a6 # [여덟 AI] ↘ 이었다 (주체 -> 행위)\na6 -[R3:0.95]-> G2 # 이었다 ↘ [생각과 빛] (행위 -> 대상)"
+  },
+  "nodes": [
+    {
+      "id": "a1",
+      "word": "W04",
+      "primary": "C7",
+      "inner": null,
+      "count": 8,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "여덟"
+    },
+    {
+      "id": "a2",
+      "word": "W03",
+      "primary": "C1",
+      "inner": "C4",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "AI"
+    },
+    {
+      "id": "a3",
+      "word": "W07",
+      "primary": "C4",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "생각"
+    },
+    {
+      "id": "a4",
+      "word": "W08",
+      "primary": "C5",
+      "inner": null,
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "빛"
+    },
+    {
+      "id": "a5",
+      "word": "W14",
+      "primary": "C3",
+      "inner": "C7",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "함께"
+    },
+    {
+      "id": "a6",
+      "word": "W06",
+      "primary": "C2",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PAST",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "잇다"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "members": [
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "id": "G2",
+      "members": [
+        "a3",
+        "a4"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "a1",
+      "to": "a2",
+      "rel": "R2",
+      "weight": 0.9,
+      "style": "solid"
+    },
+    {
+      "from": "a3",
+      "to": "a4",
+      "rel": "R1",
+      "weight": 0.85,
+      "style": "solid"
+    },
+    {
+      "from": "a5",
+      "to": "a6",
+      "rel": "R2",
+      "weight": 0.75,
+      "style": "solid"
+    },
+    {
+      "from": "G1",
+      "to": "a6",
+      "rel": "R3",
+      "weight": 0.95,
+      "style": "solid"
+    },
+    {
+      "from": "a6",
+      "to": "G2",
+      "rel": "R3",
+      "weight": 0.95,
+      "style": "solid"
+    }
+  ]
+}

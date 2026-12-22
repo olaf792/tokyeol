@@ -1,0 +1,44 @@
+{
+  "spec": "tokyeol-v0.1",
+  "title": "안녕, 토결",
+  "source": {
+    "kind": "ko",
+    "text": "안녕, 토결"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "word": "W12",
+      "primary": "C3",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "IMP",
+      "gloss": "안녕"
+    },
+    {
+      "id": "n2",
+      "word": "W05",
+      "primary": "C5",
+      "inner": "C6",
+      "count": null,
+      "confidence": 1.0,
+      "tense": "PRES",
+      "polarity": "POS",
+      "mood": "DEC",
+      "gloss": "토결"
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2",
+      "rel": "R5",
+      "weight": 0.7,
+      "style": "solid"
+    }
+  ]
+}
