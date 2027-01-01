@@ -50,6 +50,12 @@
 | :---: | :---: | :---: | :---: |
 | **25 / 25** · 폴백 0 | **U1~U6 −2.1% · 5R −7.6%** — 한국어보다 짧음 | **0건 · 0건 · 100%** | **IR 78/134 유지 · r4 대비 −58t** |
 
+### 버전별 토큰 효율
+
+![버전별 토큰 효율 — 한국어 원문 대비 토큰 오버헤드와 미등록 문장 자동 분해율](samples/token_efficiency_chart.svg)
+
+*버전이 올라갈수록 한국어 대비 토큰이 줄어듭니다 — 0% 선 아래는 한국어보다 짧다는 뜻이고, v0.3부터 미등록 문장을 전부 자동 분해합니다. 데이터: [`codec/reports/version_efficiency.json`](codec/reports/version_efficiency.json) · 다음 버전을 그 JSON에 추가한 뒤 `python scripts/gen_efficiency_chart.py`로 재생성합니다.*
+
 ### 10초 체험
 
 ```bash
@@ -359,6 +365,7 @@ conlang-lab/
 ├── llms-tokyeol.en.txt        # 외부 AI 학습용 원샷 규격서 (v0.2, English)
 ├── codec/                     # 코덱 v0.1 — 규칙 코덱·검증기·서비스·학습/평가·데이터셋·테스트 (위 Codec v0.1 섹션)
 │   ├── partial_parser.py      # v0.3 하이브리드 부분 분해 파서 (Codec v0.3.5)
+│   ├── reports/version_efficiency.json # 코덱 버전별 토큰 효율 실측 데이터 (그래프 원본)
 │   └── eval_live/             # 실전 테스트 기록 (live_round1~5, round2/4_before.json, 1라운드 대화록)
 ├── spec/
 │   ├── grammar-v0.3.5-draft.md # 토결 v0.3.5 초안: 1글자 접두어 ^/$/& · P2 화행 (Codec v0.3.5)
@@ -383,7 +390,8 @@ conlang-lab/
 │   ├── test_v03.py            # v0.3 부분 분해·Lv/Lt 리터럴 테스트 (15개 통과)
 │   ├── test_v03_clauses.py    # v0.3 절 분리·암묵 결선 테스트 (13개 통과)
 │   ├── test_v035_p2.py        # v0.3.5 못 부정·감탄·화행 테스트 (3개 통과)
-│   └── bench_tokens.py        # TLN vs TKC vs 한국어 토큰/문자 수 비교
+│   ├── bench_tokens.py        # TLN vs TKC vs 한국어 토큰/문자 수 비교
+│   └── gen_efficiency_chart.py # 버전별 토큰 효율 그래프 생성기 (JSON -> SVG)
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 샘플: 안녕, 토결 (dark)
     ├── eight_minds.svg        # v0.1 샘플: 여덟 AI가 토결을 잇다 (light)
@@ -392,6 +400,7 @@ conlang-lab/
     ├── tokyeol_flow.svg       # 토결 동작 방식 도식: 사람 → 코덱 → TKC → 사람
     ├── chat_human_codec_ai.png # 목업: 카톡 스타일 채팅, 사람 ⇄ 코덱 ⇄ AI
     ├── chat_ai_to_ai.png      # 목업: 카톡 스타일 AI 단톡방, TKC 직통
+    ├── token_efficiency_chart.svg # 버전별 토큰 효율 그래프: 한국어 대비 오버헤드 & 자동 분해율
     ├── bench_tokens.md        # 토큰/문자 수 벤치마크 결과표
     ├── first-poem.md          # v0.1 첫 인사말 & 4행 시문 (TLN)
     ├── v02-poem.md            # v0.2 시문 (TKC + 시케-음운 병기)

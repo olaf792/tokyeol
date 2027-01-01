@@ -30,3 +30,4 @@ codec/sft/
 codec/data/sft/
 codec/reports/*
 !codec/reports/test_v01_codec_vs_lora.md
+!codec/reports/version_efficiency.json

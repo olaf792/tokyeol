@@ -50,6 +50,12 @@
 | :---: | :---: | :---: | :---: |
 | **25 / 25** · 回退 0 | **U1~U6 −2.1% · 5R −7.6%** — 比韩语原文更短 | **0 条 · 0 条 · 100%** | **IR 78/134 保持 · 较 r4 −58t** |
 
+### 各版本词元效率
+
+![各版本词元效率 — 相对韩语原文的词元开销与未登记句自动分解率](samples/token_efficiency_chart.svg)
+
+*版本越高，相对韩语的词元越少 — 0% 线以下表示比韩语更短，从 v0.3 起未登记句全部自动分解。数据：[`codec/reports/version_efficiency.json`](codec/reports/version_efficiency.json) · 把下一版本加入该 JSON 后运行 `python scripts/gen_efficiency_chart.py` 重新生成。*
+
 ### 10 秒上手
 
 ```bash
@@ -359,6 +365,7 @@ conlang-lab/
 ├── llms-tokyeol.en.txt        # 外部 AI 学习用一站式规范 (v0.2, English)
 ├── codec/                     # 编解码器 v0.1 — 规则编解码器·校验器·服务·训练/评估·数据集·测试（见上方 Codec v0.1 章节）
 │   ├── partial_parser.py      # v0.3 混合部分分解解析器 (Codec v0.3.5)
+│   ├── reports/version_efficiency.json # 各编解码器版本的词元效率实测数据（图表数据）
 │   └── eval_live/             # 实战测试记录 (live_round1~5, round2/4_before.json, 第 1 轮对话记录)
 ├── spec/
 │   ├── grammar-v0.3.5-draft.md # v0.3.5 草案: 单字符前缀 ^/$/& · P2 言语行为 (Codec v0.3.5)
@@ -383,7 +390,8 @@ conlang-lab/
 │   ├── test_v03.py            # v0.3 部分分解·Lv/Lt 字面量测试（15 个通过）
 │   ├── test_v03_clauses.py    # v0.3 子句切分·隐式结线测试（13 个通过）
 │   ├── test_v035_p2.py        # v0.3.5 못 否定·感叹·言语行为测试（3 个通过）
-│   └── bench_tokens.py        # TLN vs TKC vs 韩语词元/字符数比较
+│   ├── bench_tokens.py        # TLN vs TKC vs 韩语词元/字符数比较
+│   └── gen_efficiency_chart.py # 各版本词元效率图表生成器 (JSON -> SVG)
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 示例: 안녕, 토결 (dark)
     ├── eight_minds.svg        # v0.1 示例: 여덟 AI가 토결을 잇다 (light)
@@ -392,6 +400,7 @@ conlang-lab/
     ├── tokyeol_flow.svg       # Tokyeol 工作原理图：人类 → 编解码器 → TKC → 人类
     ├── chat_human_codec_ai.png # 模拟图: KakaoTalk 风格聊天，人类 ⇄ 编解码器 ⇄ AI
     ├── chat_ai_to_ai.png      # 模拟图: KakaoTalk 风格 AI 群聊，TKC 直通
+    ├── token_efficiency_chart.svg # 各版本词元效率图：相对韩语开销与自动分解率
     ├── bench_tokens.md        # 词元/字符数基准结果表
     ├── first-poem.md          # v0.1 首次问候 & 4 行诗 (TLN)
     ├── v02-poem.md            # v0.2 诗 (TKC + 西凯音韵并记)

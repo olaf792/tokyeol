@@ -1,0 +1,90 @@
+{
+  "schema": "tokyeol.version_efficiency.v1",
+  "title": "Tokyeol token efficiency by codec version",
+  "baseline": {
+    "label": "Korean source",
+    "pct": 0.0
+  },
+  "versions": [
+    { "id": "v0.2", "label": "v0.2", "note": "rounds 1–2" },
+    { "id": "v0.3", "label": "v0.3", "note": "round 4" },
+    { "id": "v0.3.5", "label": "v0.3.5", "note": "round 5" }
+  ],
+  "tokenizers": [
+    {
+      "id": "bpe_cl100k",
+      "key": "bpe_cl100k_tokens",
+      "label": "cl100k_base (BPE)",
+      "short": "cl100k_base",
+      "description": "Measured with tiktoken cl100k_base"
+    },
+    {
+      "id": "approx",
+      "key": "approx_tokens",
+      "label": "approx_tokens (heuristic)",
+      "short": "approx_tokens",
+      "description": "Heuristic token estimate, same as samples/bench_tokens.md"
+    }
+  ],
+  "suites": [
+    {
+      "id": "round3",
+      "label": "3R · 14 sentences",
+      "short": "3R",
+      "description": "Round 3 unseen set — 14 conversational sentences (live_round3)",
+      "n_sentences": 14,
+      "korean": { "approx_tokens": 232, "bpe_cl100k_tokens": 322 },
+      "results": {
+        "v0.2": { "approx_tokens": 288, "bpe_cl100k_tokens": null, "auto_decomposed": 0 },
+        "v0.3": { "approx_tokens": 279, "bpe_cl100k_tokens": 360, "auto_decomposed": 14 },
+        "v0.3.5": { "approx_tokens": 246, "bpe_cl100k_tokens": 325, "auto_decomposed": 14 }
+      }
+    },
+    {
+      "id": "u1_u6",
+      "label": "U1–U6 · 6 sentences",
+      "short": "U1–U6",
+      "description": "Round 4 unseen set — 6 sentences (U1–U6)",
+      "n_sentences": 6,
+      "korean": { "approx_tokens": 133, "bpe_cl100k_tokens": 187 },
+      "results": {
+        "v0.3": { "approx_tokens": 159, "bpe_cl100k_tokens": 202, "auto_decomposed": 6 },
+        "v0.3.5": { "approx_tokens": 132, "bpe_cl100k_tokens": 183, "auto_decomposed": 6 }
+      }
+    },
+    {
+      "id": "round5",
+      "label": "5R · 5 sentences",
+      "short": "5R",
+      "description": "Round 5 new unseen set — 5 sentences (R5-1 … R5-5)",
+      "n_sentences": 5,
+      "korean": { "approx_tokens": 94, "bpe_cl100k_tokens": 131 },
+      "results": {
+        "v0.3.5": { "approx_tokens": 95, "bpe_cl100k_tokens": 121, "auto_decomposed": 5 }
+      }
+    }
+  ],
+  "chart": {
+    "series": [
+      { "suite": "round3", "tokenizer": "approx" },
+      { "suite": "round3", "tokenizer": "bpe_cl100k" },
+      { "suite": "u1_u6", "tokenizer": "bpe_cl100k" },
+      { "suite": "round5", "tokenizer": "bpe_cl100k" }
+    ]
+  },
+  "evidence": [
+    "round3 v0.2: auto approx 288 t vs Korean 232 t (+24.1%), 0/14 sentences auto-decomposed (whole-sentence Ls fallback) — round-3 verification summary",
+    "round3 v0.3: approx 279 t (+20.3%), cl100k_base 360 vs 322 (+11.8%), 14/14 auto-decomposed — round-4 verification (before/after headers: r4 = v0.3)",
+    "round3 v0.3.5: approx 246 t (+6.0%), cl100k_base 325 vs 322 (+0.9%), 14/14 auto-decomposed — round-5 verification (after)",
+    "u1_u6 v0.3: approx 159 t vs 133 t (+19.5%), cl100k_base 202 vs 187 (+8.0%), 6/6 auto-decomposed — round-4 verification",
+    "u1_u6 v0.3.5: approx 132 t (−0.8%), cl100k_base 183 vs 187 (−2.1%), 6/6 auto-decomposed — round-5 verification",
+    "round5 v0.3.5: approx 95 t vs 94 t (+1.1%), cl100k_base 121 vs 131 (−7.6%), 5/5 auto-decomposed — round-5 verification + bpe_probe",
+    "Sentence sets in repo: codec/eval_live/live_round3.jsonl, live_round4.jsonl, live_round5.jsonl"
+  ],
+  "notes": [
+    "Token overhead % = (tokyeol tokens − Korean tokens) / Korean tokens × 100, rounded to 0.1; negative means shorter than the Korean source.",
+    "v0.1 is not plotted: the conversational unseen benchmark did not apply to v0.1.",
+    "v0.2 BPE (cl100k_base) was not measured — stored as null, skipped in the chart (never estimated).",
+    "Only measured numbers belong here. To add v0.4+: append an entry to \"versions\" and add that version's measured results under each suite's \"results\" (and to \"chart.series\" if a new suite/tokenizer should appear), then run: python scripts/gen_efficiency_chart.py"
+  ]
+}

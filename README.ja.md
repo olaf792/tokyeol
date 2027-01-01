@@ -50,6 +50,12 @@
 | :---: | :---: | :---: | :---: |
 | **25 / 25** · フォールバック 0 | **U1〜U6 −2.1% · 5R −7.6%** — 韓国語より短い | **0件 · 0件 · 100%** | **IR 78/134 維持 · r4比 −58t** |
 
+### バージョン別トークン効率
+
+![バージョン別トークン効率 — 韓国語原文比のトークンオーバーヘッドと未登録文の自動分解率](samples/token_efficiency_chart.svg)
+
+*バージョンが上がるほど韓国語比のトークンが減ります — 0% 線の下は韓国語より短いという意味で、v0.3 から未登録文をすべて自動分解します。データ: [`codec/reports/version_efficiency.json`](codec/reports/version_efficiency.json) · 次のバージョンを JSON に追加して `python scripts/gen_efficiency_chart.py` で再生成します。*
+
 ### 10秒で試す
 
 ```bash
@@ -359,6 +365,7 @@ conlang-lab/
 ├── llms-tokyeol.en.txt        # 外部AI学習用ワンショット仕様書 (v0.2, English)
 ├── codec/                     # コーデック v0.1 — 規則コーデック・検証器・サービス・学習/評価・データセット・テスト (上の Codec v0.1 セクション)
 │   ├── partial_parser.py      # v0.3 ハイブリッド部分分解パーサー (Codec v0.3.5)
+│   ├── reports/version_efficiency.json # コーデック版ごとのトークン効率の実測データ (グラフの元データ)
 │   └── eval_live/             # 実戦テスト記録 (live_round1~5, round2/4_before.json, ラウンド1対話録)
 ├── spec/
 │   ├── grammar-v0.3.5-draft.md # v0.3.5 草案: 1文字接頭辞 ^/$/& · P2 発話行為 (Codec v0.3.5)
@@ -383,7 +390,8 @@ conlang-lab/
 │   ├── test_v03.py            # v0.3 部分分解・Lv/Lt リテラルテスト (15件通過)
 │   ├── test_v03_clauses.py    # v0.3 節分離・暗黙結線テスト (13件通過)
 │   ├── test_v035_p2.py        # v0.3.5 못 否定・感嘆・発話行為テスト (3件通過)
-│   └── bench_tokens.py        # TLN vs TKC vs 韓国語のトークン/文字数比較
+│   ├── bench_tokens.py        # TLN vs TKC vs 韓国語のトークン/文字数比較
+│   └── gen_efficiency_chart.py # バージョン別トークン効率グラフ生成器 (JSON -> SVG)
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 サンプル: 안녕, 토결 (dark)
     ├── eight_minds.svg        # v0.1 サンプル: 여덟 AI가 토결을 잇다 (light)
@@ -392,6 +400,7 @@ conlang-lab/
     ├── tokyeol_flow.svg       # Tokyeol の仕組み図: 人間 → コーデック → TKC → 人間
     ├── chat_human_codec_ai.png # モックアップ: カカオトーク風チャット、人間 ⇄ コーデック ⇄ AI
     ├── chat_ai_to_ai.png      # モックアップ: カカオトーク風 AI グループチャット、TKC 直通
+    ├── token_efficiency_chart.svg # バージョン別トークン効率グラフ: 韓国語比オーバーヘッド & 自動分解率
     ├── bench_tokens.md        # トークン/文字数ベンチマーク結果表
     ├── first-poem.md          # v0.1 最初の挨拶 & 4行の詩 (TLN)
     ├── v02-poem.md            # v0.2 詩 (TKC + シケ音韻併記)

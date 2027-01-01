@@ -50,6 +50,12 @@ The codec takes **Korean** in and returns TKC — none of these three sentences 
 | :---: | :---: | :---: | :---: |
 | **25 / 25** · fallback 0 | **U1–U6 −2.1% · 5R −7.6%** — shorter than Korean | **0 · 0 · 100%** | **IR 78/134 kept · −58t vs r4** |
 
+### Token efficiency by codec version
+
+![Token efficiency by codec version — token overhead vs. Korean baseline and unseen-sentence auto-decomposition](samples/token_efficiency_chart.svg)
+
+*Token overhead against Korean falls with every version — below the 0% line Tokyeol spends fewer tokens than Korean, and unseen sentences are fully auto-decomposed from v0.3 on. Data: [`codec/reports/version_efficiency.json`](codec/reports/version_efficiency.json) · add the next version to that JSON and regenerate with `python scripts/gen_efficiency_chart.py`.*
+
 ### Try it in 10 seconds
 
 ```bash
@@ -359,6 +365,7 @@ conlang-lab/
 ├── llms-tokyeol.en.txt        # One-shot LLM specification (v0.2, English)
 ├── codec/                     # Codec v0.1 — rule codec, validator, service, training/eval, datasets, tests (see Codec v0.1 above)
 │   ├── partial_parser.py      # v0.3 hybrid partial decomposition parser (Codec v0.3.5)
+│   ├── reports/version_efficiency.json # Measured token efficiency by codec version (chart data)
 │   └── eval_live/             # Live test records (live_round1~5, round2/4_before.json, round 1 transcript)
 ├── spec/
 │   ├── grammar-v0.3.5-draft.md # v0.3.5 draft: 1-char prefixes ^/$/& · P2 speech acts (Codec v0.3.5)
@@ -383,7 +390,8 @@ conlang-lab/
 │   ├── test_v03.py            # v0.3 partial decomposition & Lv/Lt literal tests (15 passed)
 │   ├── test_v03_clauses.py    # v0.3 clause splitting & implicit edge tests (13 passed)
 │   ├── test_v035_p2.py        # v0.3.5 못-negation, exclamation & speech-act tests (3 passed)
-│   └── bench_tokens.py        # TLN vs TKC vs Korean token/char benchmark
+│   ├── bench_tokens.py        # TLN vs TKC vs Korean token/char benchmark
+│   └── gen_efficiency_chart.py # Version token-efficiency chart generator (JSON -> SVG)
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 sample: Hello, Tokyeol (dark)
     ├── eight_minds.svg        # v0.1 sample: Eight AIs connect Tokyeol (light)
@@ -392,6 +400,7 @@ conlang-lab/
     ├── tokyeol_flow.svg       # How Tokyeol works: human → codec → TKC wire → human (diagram)
     ├── chat_human_codec_ai.png # Mockup: KakaoTalk-style chat, human ⇄ codec ⇄ AI
     ├── chat_ai_to_ai.png      # Mockup: KakaoTalk-style AI group chat in TKC
+    ├── token_efficiency_chart.svg # Version token-efficiency chart: overhead vs. Korean & auto-decomposition
     ├── bench_tokens.md        # Token/character benchmark table
     ├── first-poem.md          # v0.1 opening greeting & 4-line poem (TLN)
     ├── v02-poem.md            # v0.2 poem (TKC + Sike-Voice)
