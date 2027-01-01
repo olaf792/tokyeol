@@ -34,6 +34,13 @@ RULES = [
 def encode(text: str) -> str | None:
     if any(c in text for c in '"\r\n'):
         return None
+    if __package__:
+        from .validator import E
+    else:
+        from validator import E
+    compact = E.frame(text, 2, 0)
+    if compact:
+        return compact
     for pattern, template in RULES:
         match = re.fullmatch(pattern, text)
         if match:

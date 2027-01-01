@@ -84,7 +84,7 @@ FUT_WORDS = {"것이다", "거야", "것입니다", "것이야", "거다"}
 NEG_WORDS = {"않는다", "않다", "않아", "아니다", "않습니다", "못한다"}
 SKIP_WORDS = {"될", "된다", "되다", "이다", "입니다", "할", "하다", "한다"}
 
-DEFAULT_W = {"R1": 0.8, "R2": 0.8, "R3": 0.9, "R4": 0.8, "R5": 0.7}
+DEFAULT_W = {"R1": 0.8, "R2": 0.8, "R3": 0.9, "R4": 0.8, "R5": 0.7, "R6": 0.8}
 
 TLN_NODE = re.compile(r"^([A-Za-z]\w*):(W\d{2}|C[1-8](?:\+C[1-8]|:\d+)?)"
                       r"(?:@(0(?:\.\d+)?|1(?:\.0+)?))?([<>])?(!)?([?*])?$")
@@ -173,6 +173,9 @@ def lex_token(tok: str):
 
 def parse_korean(text: str) -> dict:
     src = text.strip()
+    compact = frame(src, 2, 0)
+    if compact:
+        return parse_tkc(compact)
     mood_final = "INT" if src.endswith("?") else None
     toks = re.findall(r"[^\s,.!?]+|[,]", src)
     items = []
@@ -333,7 +336,7 @@ W2LETTER = {w: ch for ch, w in LETTER2W.items()}
 GROUP_NAMES = "ABCFGHIJKLMOPRSTUVXZ"                 # Q Y N E D W 는 프로토콜 예약
 PROTO_IDS = {"Q": "REQ", "Y": "ACK", "N": "REJ", "E": "ERR", "D": "DONE", "W": "WAIT"}
 LIT_TYPES = {"s": "string", "n": "number", "d": "date", "p": "path", "u": "url", "c": "code"}
-REL2SYM = {"R1": "-", "R2": "|", "R3": "/", "R4": "=", "R5": "~"}
+REL2SYM = {"R1": "-", "R2": "|", "R3": "/", "R4": "=", "R5": "~", "R6": "+"}
 SYM2REL = {v: k for k, v in REL2SYM.items()}
 TKC_DEFAULT_WEIGHT = 0.7
 
@@ -367,7 +370,7 @@ RE_PROTO = re.compile(r'^([QYNEDW])(\d*)(' + MODS + r')' + CONF + r'(?:"([^"]*)"
                       + MODS + r")" + CONF + "$")
 RE_GROUP = re.compile(r"^([A-Z])=([0-9A-Z,]+)$")
 # 결선: <출발><기호><도착>[축약굵기][:굵기]['] — 축약굵기(grammar-v0.2.md 2.5절 `A=B9'`)는 도착 바로 뒤 숫자 1자리
-RE_EDGE = re.compile(r"^(\d+|[A-Z])([-|/=~])(\d+|[A-Z])(\d*)(?::(\d+))?(')?$")
+RE_EDGE = re.compile(r"^(\d+|[A-Z])([-|/=~+])(\d+|[A-Z])(\d*)(?::(\d+))?(')?$")
 
 
 def _conf(s):
@@ -437,6 +440,57 @@ def atom_node(nid, code):
     return n
 
 
+# Compact frame, expanded TKC, Korean surface. Slots are reversible.
+# Use only whole-line matches so quoted strings remain opaque.
+FRAMES = [
+    ("%meet {day} {hour} {topic} *", "{day} Ln:{hour} {topic} 22>* 0|1 1|3 3/2", "{day} 오후 {hour}시에 {topic} 하자."),
+    ("%free 865 866 ?", "865 866 38>? 0/2 2/1", "다들 시간 돼?"),
+    ("%yes {day} {hour}", "Y {day} Ln:{hour} 1|2 0/2", "네, {day} 오후 {hour}시 좋습니다."),
+    ("%join {topic} >", "11 867> {topic} 0/1 1/2", "저는 {topic}에 참석하겠습니다."),
+    ("%fix {token} 868 871 ?", "{token} 868 871 872 873<? 0|1 1|2 2|3 4/3", "{token}이 만료돼도 자동 갱신이 안 되는 버그 고쳤어?"),
+    ("%yet 872 !", "874 11 873<! 872 0|2 1/2 2/3", "아직 버그 수정을 못 했습니다."),
+    ("%err {token} 868 871", "E {token} 868 871 1|2 2|3 3|0", "{token} 만료·자동 갱신 실패 오류입니다."),
+    ("%done {work}+862", "D {work} 11 25> 862 A=01 B=234 0/1 2/3 3/4 A+B", "{work} 완료되면 보고를 보내겠습니다."),
+    ("%if {work}+862", "{work} 11 25> 862 A=0 B=123 1/2 2/3 A+B", "{work}하면 보고를 보내겠습니다."),
+    ("%eat {mealtime} {wh} ?", "a {mealtime} {wh} 885>? 1|3 0/3 3/2", "{mealtime} {wh} 먹을까?"),
+    ("%want {food}", "11 41@75 {food} 0/1 1/2", "나는 {food}가 땡기는데."),
+    ("%like {food} !", "851 852 {food} 0/1 1/2", "나도 {food} 좋아!"),
+    ("%go {goact} *", "an 28>* {goact} 0/2 1|2 2/3", "같이 {goact} 가자."),
+]
+SLOTS = {
+    "day": {"863":"내일","875":"오늘"},
+    "topic": {"864":"배포 리뷰 회의","876":"회의"},
+    "token": {"75":"토큰","877":"로그인 토큰"},
+    "work": {"861":"수정","878":"배포"},
+    "hour": {str(i):str(i) for i in range(1,13)},
+    "mealtime": {"881":"오늘 저녁","882":"오늘 점심","883":"내일 점심"},
+    "wh": {"884":"뭐"},
+    "food": {"886":"김치찌개","887":"된장찌개","888":"파스타"},
+    "goact": {"854":"먹으러","855":"마시러"},
+}
+
+def frame(text, source, target):
+    for row in FRAMES:
+        template = row[source]
+        parts = re.split(r"({[a-z]+})", template)
+        pattern = []
+        maps = {}
+        for part in parts:
+            if not part.startswith("{"):
+                pattern.append(re.escape(part))
+                continue
+            key = part[1:-1]
+            values = SLOTS[key]
+            maps[key] = {v:k for k,v in values.items()} if source == 2 else values
+            pattern.append(f"(?P<{key}>" + "|".join(map(re.escape,maps[key])) + ")")
+        match = re.fullmatch("".join(pattern), text)
+        if match:
+            args = match.groupdict()
+            if (source == 2) != (target == 2):
+                args = {k:maps[k][v] for k,v in args.items()}
+            return row[target].format(**args)
+    return None
+
 def parse_tkc(text: str, title: str | None = None) -> dict:
     nodes, groups, edges = [], [], []
     gmap = {}                                             # TKC 대문자 -> JSON 묶음 id
@@ -452,6 +506,8 @@ def parse_tkc(text: str, title: str | None = None) -> dict:
         return gmap[tok]
 
     body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+    if body.strip().startswith("%"):
+        body = frame(body.strip(), 0, 1) or body
     for tok in RE_TOKEN.findall(body):
         if m := RE_LIT_Q.match(tok) or RE_LIT.match(tok):
             t, val, mods, c = m.groups()
@@ -637,7 +693,8 @@ def emit_tkc(doc: dict) -> str:
             ws = ":" + _fmt_conf_digits(w)
         out.append(idx[e["from"]] + REL2SYM[e["rel"]] + idx[e["to"]] + ws
                    + ("'" if e.get("style") == "dashed" else ""))
-    return " ".join(out)
+    full = " ".join(out)
+    return frame(full, 1, 0) or full
 
 
 def emit_tln(doc: dict) -> str:
@@ -650,6 +707,8 @@ def emit_tln(doc: dict) -> str:
     for g in doc.get("groups", []):
         lines.append(f"{g['id']} = [{', '.join(g['members'])}]")
     for e in doc["edges"]:
+        if e["rel"] == "R6":
+            raise EncodeError("TLN v0.1 은 조건 결선 R6 을 표기하지 못함")
         extra = ("" if e["weight"] == 0.7 else f":{e['weight']:g}") + (":dashed" if e["style"] == "dashed" else "")
         lines.append(f"{e['from']} -[{e['rel']}{extra}]-> {e['to']}")
     return "\n".join(lines)
@@ -723,23 +782,26 @@ def check_clause_closure(doc: dict) -> list[str]:
 
     errs = []
     for e in edges:
-        if e["rel"] != "R4":
+        if e["rel"] not in ("R4", "R6"):
             continue
+        rel = e["rel"]
+        # R6(조건)은 프로토콜·비-C2 술어의 R3 성분까지 모두 닫혀야 한다. R4 는 기존 판정(C2 만) 유지.
+        in_clause = is_act if rel == "R4" else (lambda x: bool(r3(x)))
         for end in (e["from"], e["to"]):
-            if is_act(end) and r3(end):
-                errs.append(f"ERR_BARE_ACT_CAUSE: 행위 {end} 가 묶음 없이 R4({e['from']}->{e['to']}) 끝점에 직접 연결됨")
+            if in_clause(end) and r3(end):
+                errs.append(f"ERR_BARE_ACT_CAUSE: 행위 {end} 가 묶음 없이 {rel}({e['from']}->{e['to']}) 끝점에 직접 연결됨")
             if end not in gdict:
                 continue
             S = closure(end) | {end}
-            acts = {x for x in S if is_act(x)}
+            acts = {x for x in S if in_clause(x)}
             for x in S:
-                acts.update(y for y in r3(x) if is_act(y))
+                acts.update(y for y in r3(x) if in_clause(y))
             for a in sorted(acts):
                 need = {a, *r3(a)}
                 need |= {m for y in list(need) for m in r2_into(y)}
                 missing = sorted(need - S)
                 if missing:
-                    errs.append(f"ERR_OPEN_CLAUSE: R4 끝점 {end} 에 행위 {a} 의 절 성분 {missing} 이 빠짐")
+                    errs.append(f"ERR_OPEN_CLAUSE: {rel} 끝점 {end} 에 행위 {a} 의 절 성분 {missing} 이 빠짐")
             for x in sorted(S - {end}):
                 out = sorted(set(r2_into(x)) - S)
                 if out:

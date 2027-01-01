@@ -15,7 +15,7 @@
 Human languages serialize vocal sounds onto a single line. **Tokyeol** draws a **directed semantic graph** where concepts pull on and resonate with one another.
 
 1. **Core Atoms (8 glyphs, `C1`–`C8`)** — All concepts are composed from eight geometric primitives: `Circle (Entity)` · `Diamond (Action)` · `Up-Triangle (State)` · `Hexagon (Mind)` · `4-Point Star (Signal / Light)` · `Double-Wave Knot (Weave / Structure)` · `Square (Number / Set)` · `Open Arch (Space / World)`.
-2. **Weave Edges (5 relations, `R1`–`R5`)** — Parallel (`-`), Modifier (`|`), Action (`/`), Cause (`=`), and Resonance/Metaphor (`~`), differentiated by direction, shape, attention thickness (`weight`), and line style (`solid` / `dashed`).
+2. **Weave Edges (6 relations, `R1`–`R6`)** — Parallel (`-`), Modifier (`|`), Action (`/`), Cause (`=`), Resonance/Metaphor (`~`), and Condition (`+`, R6), differentiated by direction, shape, attention thickness (`weight`), and line style (`solid` / `dashed`).
 3. **Outer Arc & Phase Marks** — An outer arc surrounding each core encodes epistemic confidence: closed for certainty (`1.00`), progressively open for inference and hypothesis (`0.50`, `0.25`, `0.00`). Four cardinal marks encode tense (`<`, `>`), negation (`!`), question (`?`), and greeting/optative (`*`).
 4. **Clause Frames (`G#` · Clause Closure)** — Rounded bounding frames close composite clauses so causal (`R4`) and modifier (`R2`) scopes cannot become ambiguous.
 
@@ -254,6 +254,31 @@ SFT exports (`codec/data/sft/`), runtime, models and adapters (`codec/.runtime/`
 
 ---
 
+## Codec v0.2 — Round 2: Decoder Fixes, Condition Edge (`+`), `%` Compact Frames
+
+Built on the misreadings and failures found in the live round 1 test (`codec/eval_live/`). Existing v0.1 behavior and datasets remain compatible.
+
+- **Decoder D1–D4 fixes (`scripts/decode.py`)**
+  - D1 protocol marks & confidence: negation/tense/confidence on protocol nodes are preserved (`D!` → incomplete, `E!` → no error, `D7!>`, `Y8>@5`) instead of inverting `D!` to "done".
+  - D2 phase marks & confidence: `*` (cohortative), `>` (future), `?` (question) and non-`C2` confidence such as `@75` are kept (`22>*` → "let's do", `41@75` → "want (volition, confidence 0.75)").
+  - D3 subject & three-atom verbs: protocol subjects are preserved and three-atom verbs (`254>` etc.) are conjugated.
+  - D4 structure: nodes/edges outside causal or condition clauses are kept, repeated modifier (`R2`) output is removed, and non-`C2`/protocol predicates are read as clauses.
+- **Condition edge `+` (`R6`, `CON`)**: `A+B` reads "if A then B". A settled cause stays `=` (`R4`, "because"); an unconfirmed premise uses `+`. Updated `spec/grammar-v0.2.md` §2.5/§4.1, `spec/format-v0.2.json` (`R6`), `scripts/render_svg.py` (distinct color) and `spec/reading-v0.2.md` (`/↗/`); TLN v0.1 cannot express `R6`.
+- **`%` compact frames (`spec/compact-v02.md`, `scripts/encode.py`)**: a whole line matching a registered frame/slot (`FRAMES`/`SLOTS`) encodes to short TKC such as `%meet 863 3 864 *`, `%done 861+862`, `%eat 881 884 ?`, and decodes back to the same sentence. Changing weight or marks unfolds it to standard TKC.
+- **Live re-test (`codec/eval_live/`)**: the 6 turns (12 sentences) of round 1 went from whole-source `Ls` fallback to 6/6 turns and 12/12 sentences decomposed and restored; approximate tokens 160 → 55 (**-65.6%**) against Korean, characters 204 → 152 (-25.5%). `test_v01` (134 items) is unchanged: OK 134/134, IR match 78/134, literals 165/229, round-trip 134/134, hallucination 0.
+- **Limitation**: the gain comes from **registered frames (`FRAMES`/`SLOTS`)**, not general parsing. Foods, topics or colloquial input outside the slots still fall back to `Ls:\"...\"`, and `service.encode()` assumes one sentence per line — multi-sentence turns need sentence splitting.
+- **New tests**: `scripts/test_round2.py` 12/12 · `scripts/test_round2_d4.py` 11/11 · `scripts/test_round2_daily.py` 2/2 (12/12 sentences, 6/6 turns) · `scripts/test_compact.py` (compact frames & token counts).
+
+```bash
+python scripts/test_round2.py         # 12/12 (D1–D3)
+python scripts/test_round2_d4.py      # 11/11 (D4 · R6)
+python scripts/test_round2_daily.py   # 2/2 (12 sentences, 6 turns)
+python scripts/test_compact.py        # % compact frames & token counts
+python -B codec/bench_codec.py --service --data codec/data/test_v01.jsonl
+```
+
+---
+
 ## Repository Structure
 
 ```text
@@ -264,10 +289,12 @@ conlang-lab/
 ├── llms-tokyeol.txt           # One-shot LLM specification (v0.2, Korean)
 ├── llms-tokyeol.en.txt        # One-shot LLM specification (v0.2, English)
 ├── codec/                     # Codec v0.1 — rule codec, validator, service, training/eval, datasets, tests (see Codec v0.1 above)
+│   └── eval_live/             # Live test records (live_round1·2, round2_before.json, round 1 transcript)
 ├── spec/
-│   ├── grammar-v0.2.md        # v0.2 grammar, TKC, open vocab & clause closure spec
+│   ├── grammar-v0.2.md        # v0.2 grammar, TKC, open vocab & clause closure spec (incl. R6 condition edge)
 │   ├── reading-v0.2.md        # Sike-Voice dedicated phonology spec
 │   ├── format-v0.2.json       # v0.2 JSON IR schema (JSON Schema 2020-12)
+│   ├── compact-v02.md         # v0.2 % compact frames & slots spec (Codec v0.2)
 │   ├── grammar-v0.1.md        # v0.1 grammar spec (archive / backward compat)
 │   ├── reading-v0.1.md        # v0.1 introductory reading & pronunciation guide
 │   └── format-v0.1.json       # v0.1 JSON IR schema
@@ -277,6 +304,10 @@ conlang-lab/
 │   ├── render_svg.py          # JSON IR / TLN -> SVG renderer
 │   ├── test_roundtrip.py      # Round-trip lossless test suite (30 passed)
 │   ├── test_abbrev_weight.py  # Abbreviated weight, phase-mark confidence & literal quoting tests (24 passed)
+│   ├── test_round2.py         # Round 2 decoder D1–D3 tests (12 passed)
+│   ├── test_round2_d4.py      # Round 2 decoder D4 & condition edge R6 tests (11 passed)
+│   ├── test_round2_daily.py   # Round 2 daily/colloquial compact-frame tests (12 sentences, 6 turns)
+│   ├── test_compact.py        # % compact frames & token counts
 │   └── bench_tokens.py        # TLN vs TKC vs Korean token/char benchmark
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 sample: Hello, Tokyeol (dark)

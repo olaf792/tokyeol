@@ -71,6 +71,7 @@ REL_META: Dict[str, Dict[str, Any]] = {
     "R2": {"id": "MOD", "ko": "수식", "vec": (0.0, 104.0)},
     "R3": {"id": "ACT", "ko": "작용", "vec": (124.0, 58.0)},
     "R4": {"id": "CAU", "ko": "인과", "vec": (118.0, 118.0)},
+    "R6": {"id": "CON", "ko": "조건", "vec": (118.0, 118.0)},
     "R5": {"id": "RES", "ko": "공명", "vec": (146.0, 0.0)},
 }
 
@@ -125,6 +126,7 @@ THEMES: Dict[str, Dict[str, str]] = {
         "edge_R2": "#38bdf8",
         "edge_R3": "#818cf8",
         "edge_R4": "#fbbf24",
+        "edge_R6": "#34d399",
         "edge_R5": "#f472b6",
         "title_text": "#f8fafc",
         "subtitle_text": "#cbd5e1",
@@ -163,6 +165,7 @@ THEMES: Dict[str, Dict[str, str]] = {
         "edge_R2": "#0284c7",
         "edge_R3": "#3730a3",
         "edge_R4": "#c2410c",
+        "edge_R6": "#047857",
         "edge_R5": "#be185d",
         "title_text": "#0f172a",
         "subtitle_text": "#334155",

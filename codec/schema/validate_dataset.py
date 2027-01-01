@@ -135,7 +135,7 @@ def _extract_features(tkc: str, responses: list[dict[str, Any]]) -> dict[str, bo
         "protocol": has_proto,
         "literal": has_lit,
         "ls_literal": has_ls,
-        "abbrev_weight": bool(re.search(r"[-|/=~][A-Z][1-9]'?(?:\s|$)", tkc)),
+        "abbrev_weight": bool(re.search(r"[-|/=~+][A-Z][1-9]'?(?:\s|$)", tkc)),
         "multiline": len([ln for ln in tkc.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]) > 1,
     }
 

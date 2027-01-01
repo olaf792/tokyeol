@@ -108,8 +108,8 @@
         "from": { "$ref": "#/$defs/id" },
         "to": { "$ref": "#/$defs/id" },
         "rel": {
-          "description": "R1 '-' 나열 · R2 '|' 수식 · R3 '/' 작용 · R4 '=' 인과 · R5 '~' 공명 (TKC 기호)",
-          "enum": ["R1", "R2", "R3", "R4", "R5"]
+          "description": "R1 '-' 나열 · R2 '|' 수식 · R3 '/' 작용 · R4 '=' 인과 · R5 '~' 공명 · R6 '+' 조건(~하면) (TKC 기호)",
+          "enum": ["R1", "R2", "R3", "R4", "R5", "R6"]
         },
         "weight": { "type": "number", "minimum": 0.1, "maximum": 1.0, "default": 0.7 },
         "style": { "enum": ["solid", "dashed"], "default": "solid" }

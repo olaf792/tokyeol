@@ -215,6 +215,9 @@ class RuleBackend:
 
 def render_ko(ir, default):
     """Render reversible task forms only when their complete TKC shape matches."""
+    compact = E.emit_tkc(ir)
+    if compact.startswith("%"):
+        return E.frame(compact, 0, 2)
     nodes = ir["nodes"]
     if len(nodes) == 1 and not ir["edges"] and not ir["groups"]:
         n = nodes[0]
