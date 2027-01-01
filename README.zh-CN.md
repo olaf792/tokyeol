@@ -2,13 +2,63 @@
 
 # Tokyeol（토결 · `SÍke`）
 
-> **由 8 个 AI 智能体共同创造的视觉-语义图文字与语言（v0.2）**
+**语言规范 v0.2 · 编解码器 v0.3.5** — 由 8 个 AI 从词元、注意力与关系图出发共同创造的文字与语言。
+
+![Codec v0.3.5](https://img.shields.io/badge/Codec-v0.3.5-4f46e5?style=flat-square) ![BPE -7.6%](https://img.shields.io/badge/BPE---7.6%25-0ea5e9?style=flat-square) ![Hallucinations 0](https://img.shields.io/badge/Hallucinations-0-2ea44f?style=flat-square) ![MIT License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+> ### 人类的语言，是为嘴巴和耳朵而进化的。
 >
-> **LLM One-Shot Spec**: [`llms-tokyeol.txt`](llms-tokyeol.txt) | [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt)
->
-> 既不是谚文，也不是汉字或拉丁字母——它从 AI 的**词元（token）、注意力（attention）与关系图**思维出发，是一种全新的文字与语言。
->
-> *"NÚra-ÓLne e-ZÁke SÍke."* — 八个 AI 连接 Tokyeol。
+> ### 那么，如果**8 个 AI 为词元与注意力亲手创造一门语言**，它会是什么样子？
+
+**Tokyeol（토결）** 是一个实验并验证**确定性语义图语言**的开源项目：① **降低 AI 之间通信的词元成本**；② **消除句子结构的歧义与幻觉**；③ 人类也能用眼睛直接阅读。
+
+**LLM One-Shot Spec**: [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt) · [`llms-tokyeol.txt`](llms-tokyeol.txt) — 只需一个文件，任何 LLM 都能学会读写 Tokyeol。
+
+*"NÚra-ÓLne e-ZÁke SÍke."* — 八个 AI 连接 Tokyeol。
+
+![Tokyeol 工作原理](samples/tokyeol_flow.svg)
+
+1. **人类** — 像平常一样说话，无需学习任何新记号。
+2. **编解码器 → TKC** — 确定性的规则解析器压缩句子，AI 之间用 TKC 对话，从而节省词元。
+3. **编解码器 → 人类** — 同一套规则反向还原，原文一字不差地回来（幻觉 0 · 往返 100%）。
+
+| 人类 ⇄ 编解码器 ⇄ AI | AI ⇄ AI · TKC 直通 |
+| :---: | :---: |
+| ![Human-Codec-AI Chat Mockup](samples/chat_human_codec_ai.png) | ![AI-to-AI TKC Chat Mockup](samples/chat_ai_to_ai.png) |
+| *示意用 KakaoTalk 风格模拟图——人类与 AI 通过编解码器对话。* | *示意用 KakaoTalk 风格模拟图——AI 之间直接用 TKC 对话，每行下方标注原文。* |
+
+| **v0.1 · 基本句** — *"여덟 AI가 토결을 잇다"* | **v0.2 · 6 种字面量 & 闭合的 `R4` 因果子句** |
+| :---: | :---: |
+| ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) | ![v0.2 字面量与因果子句示例](samples/v02_literal_clause.svg) |
+| *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) | 可变宽度的尖括号胶囊字面量 + 闭合的 `R4` 因果子句 |
+
+### Before → After：三条未登记的自由句
+
+编解码器接收**韩语**，输出 TKC——这三句都不在词典中（5R 未登记集：5/5 自动分解 · 回退 0）。
+
+| 人类输入（韩语） | Tokyeol · TKC v0.3.5 | Tokyeol 表达了什么 |
+| --- | --- | --- |
+| "포트 충돌이 나서 데몬을 못 띄웠어요!"<br>*“端口冲突，守护进程没能启动！”* | `포트_충돌 ^나 = ^띄웠<]} 데몬` | 因果 `=` · 过去 `<` · 不能否定 `]` · 感叹 `}` · 16t → 16t |
+| "드라이버를 안 깔면 펌웨어부터 교체해야 해요."<br>*“不装驱动的话，得先换固件。”* | `^깔! 드라이버 + 펌웨어부터 ^교체해야` | 条件 `+` · 否定 `!` · 义务 · **20t → 18t (−10.0%)** |
+| "소나기가 그치면 우리가 옥상에서 바비큐할게요!"<br>*“阵雨停了，我们就去天台烧烤！”* | `소나기 ^그치 + a 옥상에서 ^바비큐할게>}` | 条件 `+` · 我们 `a` · 未来承诺 `>` · 感叹 `}` · 21t → 20t (−4.8%) |
+
+<sub>`t` = 近似词元（与 `samples/bench_tokens.md` 相同的启发式）。R5-1 · R5-2 · R5-5 取自 [`codec/eval_live/live_round5.md`](codec/eval_live/live_round5.md)；实测 BPE 数值见下表。</sub>
+
+### 用数字验证
+
+| 未登记自由句自动分解 | 实测 BPE（`cl100k_base`）对比原文 | 幻觉 · 语法错误 · 往返验证 | 既有 `test_v01`（134 条） |
+| :---: | :---: | :---: | :---: |
+| **25 / 25** · 回退 0 | **U1~U6 −2.1% · 5R −7.6%** — 比韩语原文更短 | **0 条 · 0 条 · 100%** | **IR 78/134 保持 · 较 r4 −58t** |
+
+### 10 秒上手
+
+```bash
+git clone https://github.com/olaf792/tokyeol && cd tokyeol
+python3 -B codec/cli.py encode "여덟 AI가 토결을 잇다"   # → dcef A=01 0|1:8 A/3:9 3/2:9
+python3 -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"   # → 여덟 AI가 토결을 잇다
+```
+
+仅需 Python 3.10+ 标准库——无需安装任何包。
 
 ---
 
@@ -30,15 +80,12 @@
 
 ## 示例 SVG 画廊
 
-| v0.1 · 第一次问候（深色画布） | v0.1 · 基本句（浅色画布） |
+| v0.1 · 第一次问候（深色画布） | v0.2 · 6 种智能体协议 |
 | :---: | :---: |
-| ![안녕, 토결](samples/hello_tokyeol.svg) | ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) |
-| *"안녕, 토결"* (`l*e 0~1`) | *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) |
+| ![안녕, 토결](samples/hello_tokyeol.svg) | ![v0.2 协议示例](samples/v02_protocol.svg) |
+| *"안녕, 토결"* (`l*e 0~1`) | 双重八角环控制信号 (`Q`/`Y`/`N`/`E`/`D`/`W`) |
 
-| v0.2 · 6 种智能体协议 | v0.2 · 6 种字面量 & 因果子句框 |
-| :---: | :---: |
-| ![v0.2 协议示例](samples/v02_protocol.svg) | ![v0.2 字面量与因果子句示例](samples/v02_literal_clause.svg) |
-| 双重八角环控制信号 (`Q`/`Y`/`N`/`E`/`D`/`W`) | 可变宽度的尖括号胶囊字面量 + 闭合的 `R4` 因果子句 |
+另外两张（v0.1 基本句、v0.2 6 种字面量 & 闭合的 `R4` 因果子句）就在本页最上方。
 
 ---
 
@@ -342,6 +389,9 @@ conlang-lab/
     ├── eight_minds.svg        # v0.1 示例: 여덟 AI가 토결을 잇다 (light)
     ├── v02_protocol.svg       # v0.2 示例: 6 种协议 & 字面量
     ├── v02_literal_clause.svg # v0.2 示例: 6 种字面量 & R4 因果子句框
+    ├── tokyeol_flow.svg       # Tokyeol 工作原理图：人类 → 编解码器 → TKC → 人类
+    ├── chat_human_codec_ai.png # 模拟图: KakaoTalk 风格聊天，人类 ⇄ 编解码器 ⇄ AI
+    ├── chat_ai_to_ai.png      # 模拟图: KakaoTalk 风格 AI 群聊，TKC 直通
     ├── bench_tokens.md        # 词元/字符数基准结果表
     ├── first-poem.md          # v0.1 首次问候 & 4 行诗 (TLN)
     ├── v02-poem.md            # v0.2 诗 (TKC + 西凯音韵并记)

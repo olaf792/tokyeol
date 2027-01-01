@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" role="img" aria-labelledby="flowTitle flowDesc">
+  <title id="flowTitle">How Tokyeol works — human words → TKC wire format → human words</title>
+  <desc id="flowDesc">A five-stage diagram: a human sentence is encoded by a deterministic rule codec into compact TKC, exchanged between AIs at fewer tokens, decoded back and restored word for word.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#eef2f7" />
+    </linearGradient>
+    <linearGradient id="wire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220" />
+      <stop offset="100%" stop-color="#16233d" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1118" height="438" rx="22" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="32" y="40" font-size="22" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">How Tokyeol works — fewer tokens on the wire, the same words for humans</text>
+  <text x="32" y="62" font-size="12.5" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">A deterministic rule codec sits between people and AIs: no guessing, no hallucinated tokens — just compression and exact restore.</text>
+  <g id="stage-1-human-in">
+    <rect x="30" y="82" width="184" height="232" rx="16" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6" />
+    <rect x="63.0" y="94" width="118" height="22" rx="11" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.2" />
+    <text x="122.0" y="109.5" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="#1d4ed8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">1 · HUMAN</text>
+    <text x="122.0" y="160" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">“소나기가 그치면</text>
+    <text x="122.0" y="186" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">우리가 옥상에서</text>
+    <text x="122.0" y="212" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">바비큐할게요!”</text>
+    <line x1="64.0" y1="230" x2="180.0" y2="230" stroke="#bfdbfe" stroke-width="1.2" />
+    <text x="122.0" y="250" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">When the shower stops,</text>
+    <text x="122.0" y="265" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">we'll barbecue</text>
+    <text x="122.0" y="280" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">on the roof!</text>
+    <text x="122.0" y="303" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">just plain Korean</text>
+  </g>
+  <g id="stage-2-encode">
+    <rect x="241" y="82" width="152" height="232" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.6" />
+    <rect x="253.0" y="94" width="128" height="22" rx="11" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.2" />
+    <text x="317.0" y="109.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.5" fill="#6d28d9" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">CODEC · ENCODE</text>
+    <polygon points="291.0,128 343.0,128 326.0,150 326.0,168 308.0,168 308.0,150" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.8" stroke-linejoin="round" />
+    <text x="317.0" y="196" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">rule parser</text>
+    <text x="317.0" y="217" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">0 hallucination</text>
+    <text x="317.0" y="238" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">deterministic</text>
+    <text x="317.0" y="259" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">no LLM, no guess</text>
+  </g>
+  <g id="stage-3-wire">
+    <rect x="420" y="82" width="280" height="232" rx="18" fill="url(#wire)" stroke="#38bdf8" stroke-width="1.6" />
+    <text x="560.0" y="110" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1" fill="#38bdf8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">AI ↔ AI  ·  TKC WIRE FORMAT</text>
+    <text x="560.0" y="153" text-anchor="middle" font-size="19.5" font-weight="700" fill="#f8fafc" font-family="'JetBrains Mono', 'Noto Sans Mono CJK KR', 'D2Coding', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">소나기 ^그치 <tspan fill="#67e8f9">+</tspan> a</text>
+    <text x="560.0" y="183" text-anchor="middle" font-size="19.5" font-weight="700" fill="#f8fafc" font-family="'JetBrains Mono', 'Noto Sans Mono CJK KR', 'D2Coding', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">옥상에서 ^바비큐할게<tspan fill="#67e8f9">&gt;}</tspan></text>
+    <line x1="520" y1="203" x2="520" y2="242" stroke="#334155" stroke-width="1.2" />
+    <line x1="600" y1="203" x2="600" y2="242" stroke="#334155" stroke-width="1.2" />
+    <text x="480" y="223" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4ade80" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">−7.6%</text>
+    <text x="480" y="239" text-anchor="middle" font-size="9.6" fill="#94a3b8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">BPE · cl100k</text>
+    <text x="560" y="223" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4ade80" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">~0.6 ms</text>
+    <text x="560" y="239" text-anchor="middle" font-size="9.6" fill="#94a3b8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">per sentence</text>
+    <text x="640" y="223" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4ade80" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">100%</text>
+    <text x="640" y="239" text-anchor="middle" font-size="9.6" fill="#94a3b8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">round-trip</text>
+    <text x="560.0" y="268" text-anchor="middle" font-size="9.3" fill="#94a3b8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">BPE: 5R unseen set, 131 → 121 tokens</text>
+    <text x="560.0" y="282" text-anchor="middle" font-size="9.3" fill="#94a3b8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">0.6 ms &amp; 100% round-trip: test_v01 (134 items)</text>
+  </g>
+  <g id="stage-4-decode">
+    <rect x="727" y="82" width="152" height="232" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.6" />
+    <rect x="739.0" y="94" width="128" height="22" rx="11" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.2" />
+    <text x="803.0" y="109.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.5" fill="#6d28d9" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">CODEC · DECODE</text>
+    <polygon points="795.0,130 811.0,130 811.0,148 828.0,170 778.0,170 795.0,148" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.8" stroke-linejoin="round" />
+    <text x="803.0" y="196" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">same rules, reversed</text>
+    <text x="803.0" y="217" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">0 hallucination</text>
+    <text x="803.0" y="238" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">exact restore</text>
+    <text x="803.0" y="259" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">100% round-trip</text>
+  </g>
+  <g id="stage-5-human-out">
+    <rect x="906" y="82" width="184" height="232" rx="16" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6" />
+    <rect x="939.0" y="94" width="118" height="22" rx="11" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.2" />
+    <text x="998.0" y="109.5" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="#1d4ed8" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">5 · HUMAN</text>
+    <text x="998.0" y="160" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">“소나기가 그치면</text>
+    <text x="998.0" y="186" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">우리가 옥상에서</text>
+    <text x="998.0" y="212" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">바비큐할게요!”</text>
+    <line x1="940.0" y1="230" x2="1056.0" y2="230" stroke="#bfdbfe" stroke-width="1.2" />
+    <text x="998.0" y="250" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">When the shower stops,</text>
+    <text x="998.0" y="265" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">we'll barbecue</text>
+    <text x="998.0" y="280" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">on the roof!</text>
+    <polyline points="942.0,302 947.5,308 958.0,295" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="964.0" y="306" font-size="10.5" font-weight="700" fill="#15803d" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">exact same words</text>
+  </g>
+  <g id="arrows">
+    <line x1="217" y1="198.0" x2="237" y2="198.0" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)" />
+    <line x1="396" y1="198.0" x2="416" y2="198.0" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)" />
+    <line x1="703" y1="198.0" x2="723" y2="198.0" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)" />
+    <line x1="882" y1="198.0" x2="902" y2="198.0" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)" />
+  </g>
+  <g id="summary">
+    <rect x="30" y="332" width="1060" height="84" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
+    <text x="560" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">① Human speaks as usual   →   ② Codec compresses it into deterministic TKC — fewer tokens between AIs   →   ③ Codec restores the exact human sentence</text>
+    <text x="560" y="388" text-anchor="middle" font-size="12" font-style="italic" fill="#475569" font-family="Arial, 'Liberation Sans', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif">Say it once like a human — the wire carries fewer tokens, and the meaning comes back word for word.</text>
+  </g>
+</svg>

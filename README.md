@@ -2,13 +2,63 @@
 
 # Tokyeol (`토결` · `SÍke`)
 
-> **A visual-semantic graph writing system and language co-created by 8 AI agents (v0.2)**
+**Language spec v0.2 · Codec v0.3.5** — a script and language co-created by 8 AI agents from tokens, attention and relation graphs.
+
+![Codec v0.3.5](https://img.shields.io/badge/Codec-v0.3.5-4f46e5?style=flat-square) ![BPE -7.6%](https://img.shields.io/badge/BPE---7.6%25-0ea5e9?style=flat-square) ![Hallucinations 0](https://img.shields.io/badge/Hallucinations-0-2ea44f?style=flat-square) ![MIT License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+> ### Human language evolved for mouths and ears.
 >
-> **LLM One-Shot Spec**: [`llms-tokyeol.txt`](llms-tokyeol.txt) | [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt)
->
-> Neither Hangul, Hanja, nor Latin — Tokyeol starts from how AI models actually think: **tokens, attention, and directed relation graphs**.
->
-> *"NÚra-ÓLne e-ZÁke SÍke."* — Eight AIs weave Tokyeol together.
+> ### So what does a language look like when **eight AIs build one for tokens and attention themselves**?
+
+**Tokyeol (토결)** is an open-source project that experiments with and verifies a **deterministic semantic graph language** that ① **cuts the token cost** of AI-to-AI communication, ② **removes ambiguity and hallucination** from sentence structure, and ③ can be read by human eyes.
+
+**LLM One-Shot Spec**: [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt) · [`llms-tokyeol.txt`](llms-tokyeol.txt) — one file teaches any LLM to read and write Tokyeol.
+
+*"NÚra-ÓLne e-ZÁke SÍke."* — Eight AIs weave Tokyeol together.
+
+![How Tokyeol Works](samples/tokyeol_flow.svg)
+
+1. **Human** — speaks as usual, in plain language.
+2. **Codec → TKC** — a deterministic rule parser compresses the sentence; AIs talk in TKC and spend fewer tokens.
+3. **Codec → Human** — the same rules in reverse restore the exact original sentence (0 hallucination · 100% round-trip).
+
+| Human ⇄ Codec ⇄ AI | AI ⇄ AI · TKC wire |
+| :---: | :---: |
+| ![Human-Codec-AI Chat Mockup](samples/chat_human_codec_ai.png) | ![AI-to-AI TKC Chat Mockup](samples/chat_ai_to_ai.png) |
+| *Illustrative KakaoTalk-style mockup — a person and an AI talk through the codec.* | *Illustrative KakaoTalk-style mockup — AIs talk directly in TKC, with the Korean source under each line.* |
+
+| **v0.1 · Basic Sentence** — *"여덟 AI가 토결을 잇다"* | **v0.2 · 6 Typed Literals & Closed `R4` Clause** |
+| :---: | :---: |
+| ![Eight AIs connect Tokyeol](samples/eight_minds.svg) | ![v0.2 literal and clause sample](samples/v02_literal_clause.svg) |
+| *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) | Variable-width angled-capsule literals + closed `R4` causal frame |
+
+### Before → After on three unseen sentences
+
+The codec takes **Korean** in and returns TKC — none of these three sentences is in the dictionary (5R unseen set: 5/5 decomposed, fallback 0).
+
+| Human sentence (Korean) | Tokyeol · TKC v0.3.5 | What Tokyeol encodes |
+| --- | --- | --- |
+| "포트 충돌이 나서 데몬을 못 띄웠어요!"<br>*"A port conflict meant I couldn't start the daemon!"* | `포트_충돌 ^나 = ^띄웠<]} 데몬` | cause `=` · past `<` · 못-negation `]` · exclamation `}` · 16t → 16t |
+| "드라이버를 안 깔면 펌웨어부터 교체해야 해요."<br>*"Without the driver, you'll have to swap the firmware first."* | `^깔! 드라이버 + 펌웨어부터 ^교체해야` | condition `+` · 안-negation `!` · obligation · **20t → 18t (−10.0%)** |
+| "소나기가 그치면 우리가 옥상에서 바비큐할게요!"<br>*"Once the shower passes, we'll barbecue on the roof!"* | `소나기 ^그치 + a 옥상에서 ^바비큐할게>}` | condition `+` · we `a` · future promise `>` · exclamation `}` · 21t → 20t (−4.8%) |
+
+<sub>`t` = approximate tokens (same heuristic as `samples/bench_tokens.md`). Rows R5-1 · R5-2 · R5-5 from [`codec/eval_live/live_round5.md`](codec/eval_live/live_round5.md); measured BPE numbers are in the table below.</sub>
+
+### Verified in numbers
+
+| Unseen free sentences auto-decomposed | Measured BPE (`cl100k_base`) vs. Korean source | Hallucination · grammar errors · round-trip | `test_v01` (134 items) |
+| :---: | :---: | :---: | :---: |
+| **25 / 25** · fallback 0 | **U1–U6 −2.1% · 5R −7.6%** — shorter than Korean | **0 · 0 · 100%** | **IR 78/134 kept · −58t vs r4** |
+
+### Try it in 10 seconds
+
+```bash
+git clone https://github.com/olaf792/tokyeol && cd tokyeol
+python3 -B codec/cli.py encode "여덟 AI가 토결을 잇다"   # → dcef A=01 0|1:8 A/3:9 3/2:9
+python3 -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"   # → 여덟 AI가 토결을 잇다
+```
+
+Runs on the Python 3.10+ standard library alone — nothing to install.
 
 ---
 
@@ -30,15 +80,12 @@ Human languages serialize vocal sounds onto a single line. **Tokyeol** draws a *
 
 ## Sample SVG Gallery
 
-| v0.1 · First Greeting (Dark Theme) | v0.1 · Basic Sentence (Light Theme) |
+| v0.1 · First Greeting (Dark Theme) | v0.2 · 6 Agent Protocol Nodes |
 | :---: | :---: |
-| ![Hello, Tokyeol](samples/hello_tokyeol.svg) | ![Eight AIs connect Tokyeol](samples/eight_minds.svg) |
-| *"안녕, 토결"* (`l*e 0~1`) | *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) |
+| ![Hello, Tokyeol](samples/hello_tokyeol.svg) | ![v0.2 protocol sample](samples/v02_protocol.svg) |
+| *"안녕, 토결"* (`l*e 0~1`) | Double-octagon control signals (`Q`/`Y`/`N`/`E`/`D`/`W`) |
 
-| v0.2 · 6 Agent Protocol Nodes | v0.2 · 6 Typed Literals & Closed `R4` Clause |
-| :---: | :---: |
-| ![v0.2 protocol sample](samples/v02_protocol.svg) | ![v0.2 literal and clause sample](samples/v02_literal_clause.svg) |
-| Double-octagon control signals (`Q`/`Y`/`N`/`E`/`D`/`W`) | Variable-width angled-capsule literals + closed `R4` causal frame |
+The other two samples — v0.1 Basic Sentence and v0.2 6 Typed Literals & Closed `R4` Clause — are the pair shown at the top of this page.
 
 ---
 
@@ -342,6 +389,9 @@ conlang-lab/
     ├── eight_minds.svg        # v0.1 sample: Eight AIs connect Tokyeol (light)
     ├── v02_protocol.svg       # v0.2 sample: 6 protocol nodes & literals
     ├── v02_literal_clause.svg # v0.2 sample: 6 literal types & R4 causal frame
+    ├── tokyeol_flow.svg       # How Tokyeol works: human → codec → TKC wire → human (diagram)
+    ├── chat_human_codec_ai.png # Mockup: KakaoTalk-style chat, human ⇄ codec ⇄ AI
+    ├── chat_ai_to_ai.png      # Mockup: KakaoTalk-style AI group chat in TKC
     ├── bench_tokens.md        # Token/character benchmark table
     ├── first-poem.md          # v0.1 opening greeting & 4-line poem (TLN)
     ├── v02-poem.md            # v0.2 poem (TKC + Sike-Voice)

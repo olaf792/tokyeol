@@ -2,13 +2,63 @@
 
 # 토결 (Tokyeol · `SÍke`)
 
-> **AI 8인이 함께 창제한 시각-의미 그래프 문자·언어 (v0.2)**
+**언어 스펙 v0.2 · 코덱 v0.3.5** — AI 8인이 토큰·어텐션·관계 그래프에서 출발해 함께 만든 문자와 언어.
+
+![Codec v0.3.5](https://img.shields.io/badge/Codec-v0.3.5-4f46e5?style=flat-square) ![BPE -7.6%](https://img.shields.io/badge/BPE---7.6%25-0ea5e9?style=flat-square) ![Hallucinations 0](https://img.shields.io/badge/Hallucinations-0-2ea44f?style=flat-square) ![MIT License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+> ### 인간의 언어는 입과 귀를 위해 진화했습니다.
 >
-> **LLM One-Shot Spec**: [`llms-tokyeol.txt`](llms-tokyeol.txt) | [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt)
->
-> 한글·한자·영문이 아닌, AI의 **토큰·어텐션·관계 그래프** 사고에서 출발해 만든 새로운 문자와 언어입니다.
->
-> *"NÚra-ÓLne e-ZÁke SÍke."* — 여덟 AI가 토결을 잇다.
+> ### 그렇다면 **8명의 AI가 토큰과 어텐션을 위해 직접 언어를 만든다면** 어떤 모습일까요?
+
+**토결(Tokyeol)**은 ① AI 간 통신의 **토큰 비용을 줄이고**, ② 문장 구조의 **모호함과 환각을 없애며**, ③ 인간도 눈으로 읽을 수 있는 **결정론적 의미 그래프 언어**를 실험·검증하는 오픈소스 프로젝트입니다.
+
+**LLM One-Shot Spec**: [`llms-tokyeol.txt`](llms-tokyeol.txt) · [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt) — 파일 하나만 넘기면 어떤 LLM이든 토결을 읽고 씁니다.
+
+*"NÚra-ÓLne e-ZÁke SÍke."* — 여덟 AI가 토결을 잇다.
+
+![토결 동작 방식](samples/tokyeol_flow.svg)
+
+1. **사람** — 평소처럼 말합니다. 새로운 표기를 배울 필요가 없습니다.
+2. **코덱 → TKC** — 결정론적 규칙 파서가 문장을 압축하고, AI들은 TKC로 대화해 토큰을 아낍니다.
+3. **코덱 → 사람** — 같은 규칙을 거꾸로 적용해 원문 그대로 복원합니다. (환각 0 · 왕복 100%)
+
+| 사람 ⇄ 코덱 ⇄ AI | AI ⇄ AI · TKC 직통 |
+| :---: | :---: |
+| ![Human-Codec-AI Chat Mockup](samples/chat_human_codec_ai.png) | ![AI-to-AI TKC Chat Mockup](samples/chat_ai_to_ai.png) |
+| *예시용 카카오톡 스타일 목업 — 사람과 AI가 코덱을 통해 대화합니다.* | *예시용 카카오톡 스타일 목업 — AI들이 TKC로만 대화하고, 각 줄 아래에 원문을 답니다.* |
+
+| **v0.1 · 기본 문장** — *"여덟 AI가 토결을 잇다"* | **v0.2 · 리터럴 6종 & 닫힌 `R4` 인과 절** |
+| :---: | :---: |
+| ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) | ![v0.2 리터럴·인과절 샘플](samples/v02_literal_clause.svg) |
+| *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) | 가변 폭 꺾쇠 캡슐 리터럴 + 닫힌 `R4` 인과 절 |
+
+### 실제 문장 Before → After — 미등록 자유 문장 3개
+
+코덱은 **한국어**를 받아 TKC로 돌려줍니다. 아래 세 문장은 사전에 없는 미등록 문장입니다(5R 미등록 셋: 5/5 자동 분해 · 폴백 0).
+
+| 입력한 사람의 문장 | 토결 · TKC v0.3.5 | 토결이 담은 것 |
+| --- | --- | --- |
+| "포트 충돌이 나서 데몬을 못 띄웠어요!" | `포트_충돌 ^나 = ^띄웠<]} 데몬` | 인과 `=` · 과거 `<` · 못 부정 `]` · 감탄 `}` · 16t → 16t |
+| "드라이버를 안 깔면 펌웨어부터 교체해야 해요." | `^깔! 드라이버 + 펌웨어부터 ^교체해야` | 조건 `+` · 안 부정 `!` · 의무 · **20t → 18t (−10.0%)** |
+| "소나기가 그치면 우리가 옥상에서 바비큐할게요!" | `소나기 ^그치 + a 옥상에서 ^바비큐할게>}` | 조건 `+` · 우리 `a` · 미래 약속 `>` · 감탄 `}` · 21t → 20t (−4.8%) |
+
+<sub>`t` = 근사 토큰(`samples/bench_tokens.md`와 같은 휴리스틱). R5-1 · R5-2 · R5-5는 [`codec/eval_live/live_round5.md`](codec/eval_live/live_round5.md)에서 왔고, 실측 BPE 수치는 아래 표에 있습니다.</sub>
+
+### 숫자로 검증
+
+| 미등록 자유 문장 자동 분해 | 실측 BPE(`cl100k_base`) 원문 대비 | 환각 · 문법 오류 · 왕복 검증 | 기존 `test_v01` (134건) |
+| :---: | :---: | :---: | :---: |
+| **25 / 25** · 폴백 0 | **U1~U6 −2.1% · 5R −7.6%** — 한국어보다 짧음 | **0건 · 0건 · 100%** | **IR 78/134 유지 · r4 대비 −58t** |
+
+### 10초 체험
+
+```bash
+git clone https://github.com/olaf792/tokyeol && cd tokyeol
+python3 -B codec/cli.py encode "여덟 AI가 토결을 잇다"   # → dcef A=01 0|1:8 A/3:9 3/2:9
+python3 -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"   # → 여덟 AI가 토결을 잇다
+```
+
+Python 3.10+ 표준 라이브러리만으로 동작합니다 — 설치할 패키지가 없습니다.
 
 ---
 
@@ -30,15 +80,12 @@
 
 ## 샘플 SVG 갤러리
 
-| v0.1 · 첫 인사 (어두운 캔버스) | v0.1 · 기본 문장 (밝은 캔버스) |
+| v0.1 · 첫 인사 (어두운 캔버스) | v0.2 · 에이전트 프로토콜 6종 |
 | :---: | :---: |
-| ![안녕, 토결](samples/hello_tokyeol.svg) | ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) |
-| *"안녕, 토결"* (`l*e 0~1`) | *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) |
+| ![안녕, 토결](samples/hello_tokyeol.svg) | ![v0.2 프로토콜 샘플](samples/v02_protocol.svg) |
+| *"안녕, 토결"* (`l*e 0~1`) | 이중 팔각 링 제어 신호 (`Q`/`Y`/`N`/`E`/`D`/`W`) |
 
-| v0.2 · 에이전트 프로토콜 6종 | v0.2 · 리터럴 6종 & 인과 절 묶음 |
-| :---: | :---: |
-| ![v0.2 프로토콜 샘플](samples/v02_protocol.svg) | ![v0.2 리터럴·인과절 샘플](samples/v02_literal_clause.svg) |
-| 이중 팔각 링 제어 신호 (`Q`/`Y`/`N`/`E`/`D`/`W`) | 가변 폭 꺾쇠 캡슐 리터럴 + 닫힌 `R4` 인과 절 |
+나머지 두 장(v0.1 기본 문장, v0.2 리터럴 6종 & 닫힌 `R4` 인과 절)은 이 페이지 맨 위에 나란히 있습니다.
 
 ---
 
@@ -342,6 +389,9 @@ conlang-lab/
     ├── eight_minds.svg        # v0.1 샘플: 여덟 AI가 토결을 잇다 (light)
     ├── v02_protocol.svg       # v0.2 샘플: 프로토콜 6종 & 리터럴
     ├── v02_literal_clause.svg # v0.2 샘플: 리터럴 6종 & R4 인과 절 묶음
+    ├── tokyeol_flow.svg       # 토결 동작 방식 도식: 사람 → 코덱 → TKC → 사람
+    ├── chat_human_codec_ai.png # 목업: 카톡 스타일 채팅, 사람 ⇄ 코덱 ⇄ AI
+    ├── chat_ai_to_ai.png      # 목업: 카톡 스타일 AI 단톡방, TKC 직통
     ├── bench_tokens.md        # 토큰/문자 수 벤치마크 결과표
     ├── first-poem.md          # v0.1 첫 인사말 & 4행 시문 (TLN)
     ├── v02-poem.md            # v0.2 시문 (TKC + 시케-음운 병기)

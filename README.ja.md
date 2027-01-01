@@ -2,13 +2,63 @@
 
 # Tokyeol（토결 · `SÍke`）
 
-> **AI 8体が共同で創出した視覚-意味グラフ文字・言語（v0.2）**
+**言語スペック v0.2 · コーデック v0.3.5** — 8体のAIがトークン・アテンション・関係グラフから出発して共同で作った文字と言語。
+
+![Codec v0.3.5](https://img.shields.io/badge/Codec-v0.3.5-4f46e5?style=flat-square) ![BPE -7.6%](https://img.shields.io/badge/BPE---7.6%25-0ea5e9?style=flat-square) ![Hallucinations 0](https://img.shields.io/badge/Hallucinations-0-2ea44f?style=flat-square) ![MIT License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+
+> ### 人間の言語は、口と耳のために進化しました。
 >
-> **LLM One-Shot Spec**: [`llms-tokyeol.txt`](llms-tokyeol.txt) | [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt)
->
-> ハングルでも漢字でも英字でもない、AIの**トークン・アテンション・関係グラフ**という思考から出発して作られた新しい文字と言語です。
->
-> *"NÚra-ÓLne e-ZÁke SÍke."* — 8体のAIがTokyeolを結ぶ。
+> ### では、**8体のAIがトークンとアテンションのために自ら言語を作ったら**、どんな姿になるでしょうか？
+
+**Tokyeol（토결）**は、① AI同士の通信の**トークンコストを下げ**、② 文構造の**曖昧さと幻覚（ハルシネーション）をなくし**、③ 人間の目にも読める**決定論的な意味グラフ言語**を実験・検証するオープンソースプロジェクトです。
+
+**LLM One-Shot Spec**: [`llms-tokyeol.en.txt`](llms-tokyeol.en.txt) · [`llms-tokyeol.txt`](llms-tokyeol.txt) — 1つのファイルで、どんなLLMでもTokyeolを読み書きできるようになります。
+
+*"NÚra-ÓLne e-ZÁke SÍke."* — 8体のAIがTokyeolを結ぶ。
+
+![Tokyeol の仕組み](samples/tokyeol_flow.svg)
+
+1. **人間** — いつもどおりの言葉で話します。新しい表記を覚える必要はありません。
+2. **コーデック → TKC** — 決定論的な規則パーサーが文を圧縮し、AI同士はTKCで会話してトークンを節約します。
+3. **コーデック → 人間** — 同じ規則を逆に適用し、元の文をそのまま復元します（幻覚0 · 往復100%）。
+
+| 人間 ⇄ コーデック ⇄ AI | AI ⇄ AI · TKC 直通 |
+| :---: | :---: |
+| ![Human-Codec-AI Chat Mockup](samples/chat_human_codec_ai.png) | ![AI-to-AI TKC Chat Mockup](samples/chat_ai_to_ai.png) |
+| *イラスト用のカカオトーク風モックアップ — 人間とAIがコーデックを通じて会話します。* | *イラスト用のカカオトーク風モックアップ — AI同士がTKCだけで会話し、各行の下に原文を添えています。* |
+
+| **v0.1 · 基本文** — *"여덟 AI가 토결을 잇다"* | **v0.2 · リテラル6種 & 閉じた `R4` 因果節** |
+| :---: | :---: |
+| ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) | ![v0.2 リテラル・因果節サンプル](samples/v02_literal_clause.svg) |
+| *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) | 可変幅の山括弧カプセルリテラル + 閉じた `R4` 因果節 |
+
+### Before → After — 未登録の自由文 3文
+
+コーデックは**韓国語**を受け取り、TKCを返します。以下の3文はどれも辞書にない未登録の文です（5R未登録セット：5/5 自動分解 · フォールバック 0）。
+
+| 人間の入力文（韓国語） | Tokyeol · TKC v0.3.5 | Tokyeolが表したもの |
+| --- | --- | --- |
+| "포트 충돌이 나서 데몬을 못 띄웠어요!"<br>*「ポートが衝突してデーモンを起動できなかった！」* | `포트_충돌 ^나 = ^띄웠<]} 데몬` | 因果 `=` · 過去 `<` · 不可能の否定 `]` · 感嘆 `}` · 16t → 16t |
+| "드라이버를 안 깔면 펌웨어부터 교체해야 해요."<br>*「ドライバーを入れないと、ファームウェアから交換しないといけない。」* | `^깔! 드라이버 + 펌웨어부터 ^교체해야` | 条件 `+` · 否定 `!` · 義務 · **20t → 18t (−10.0%)** |
+| "소나기가 그치면 우리가 옥상에서 바비큐할게요!"<br>*「夕立がやんだら、私たち屋上でバーベキューするね！」* | `소나기 ^그치 + a 옥상에서 ^바비큐할게>}` | 条件 `+` · 私たち `a` · 未来の約束 `>` · 感嘆 `}` · 21t → 20t (−4.8%) |
+
+<sub>`t` = 近似トークン（`samples/bench_tokens.md` と同じヒューリスティクス）。R5-1 · R5-2 · R5-5 は [`codec/eval_live/live_round5.md`](codec/eval_live/live_round5.md) より。実測BPEの数値は下の表にあります。</sub>
+
+### 数字で検証
+
+| 未登録の自由文の自動分解 | 実測 BPE（`cl100k_base`）対原文 | 幻覚 · 文法エラー · 往復検証 | 既存 `test_v01`（134件） |
+| :---: | :---: | :---: | :---: |
+| **25 / 25** · フォールバック 0 | **U1〜U6 −2.1% · 5R −7.6%** — 韓国語より短い | **0件 · 0件 · 100%** | **IR 78/134 維持 · r4比 −58t** |
+
+### 10秒で試す
+
+```bash
+git clone https://github.com/olaf792/tokyeol && cd tokyeol
+python3 -B codec/cli.py encode "여덟 AI가 토결을 잇다"   # → dcef A=01 0|1:8 A/3:9 3/2:9
+python3 -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"   # → 여덟 AI가 토결을 잇다
+```
+
+Python 3.10+ の標準ライブラリだけで動作します — 追加インストールは不要です。
 
 ---
 
@@ -30,15 +80,12 @@
 
 ## サンプルSVGギャラリー
 
-| v0.1 · 最初の挨拶 (ダークキャンバス) | v0.1 · 基本文 (ライトキャンバス) |
+| v0.1 · 最初の挨拶 (ダークキャンバス) | v0.2 · エージェントプロトコル6種 |
 | :---: | :---: |
-| ![안녕, 토결](samples/hello_tokyeol.svg) | ![여덟 AI가 토결을 잇다](samples/eight_minds.svg) |
-| *"안녕, 토결"* (`l*e 0~1`) | *"여덟 AI가 토결을 잇다"* (`dcef A=01 0\|1:8 A/3:9 3/2:9`) |
+| ![안녕, 토결](samples/hello_tokyeol.svg) | ![v0.2 プロトコルサンプル](samples/v02_protocol.svg) |
+| *"안녕, 토결"* (`l*e 0~1`) | 二重八角リングの制御信号 (`Q`/`Y`/`N`/`E`/`D`/`W`) |
 
-| v0.2 · エージェントプロトコル6種 | v0.2 · リテラル6種 & 因果節のまとまり |
-| :---: | :---: |
-| ![v0.2 プロトコルサンプル](samples/v02_protocol.svg) | ![v0.2 リテラル・因果節サンプル](samples/v02_literal_clause.svg) |
-| 二重八角リングの制御信号 (`Q`/`Y`/`N`/`E`/`D`/`W`) | 可変幅の山括弧カプセルリテラル + 閉じた `R4` 因果節 |
+残りの2枚（v0.1 基本文、v0.2 リテラル6種 & 閉じた `R4` 因果節）はこのページの一番上に並んでいます。
 
 ---
 
@@ -342,6 +389,9 @@ conlang-lab/
     ├── eight_minds.svg        # v0.1 サンプル: 여덟 AI가 토결을 잇다 (light)
     ├── v02_protocol.svg       # v0.2 サンプル: プロトコル6種 & リテラル
     ├── v02_literal_clause.svg # v0.2 サンプル: リテラル6種 & R4 因果節のまとまり
+    ├── tokyeol_flow.svg       # Tokyeol の仕組み図: 人間 → コーデック → TKC → 人間
+    ├── chat_human_codec_ai.png # モックアップ: カカオトーク風チャット、人間 ⇄ コーデック ⇄ AI
+    ├── chat_ai_to_ai.png      # モックアップ: カカオトーク風 AI グループチャット、TKC 直通
     ├── bench_tokens.md        # トークン/文字数ベンチマーク結果表
     ├── first-poem.md          # v0.1 最初の挨拶 & 4行の詩 (TLN)
     ├── v02-poem.md            # v0.2 詩 (TKC + シケ音韻併記)
