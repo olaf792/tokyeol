@@ -141,14 +141,129 @@ python scripts/bench_tokens.py
 
 ---
 
+## Codec v0.1 — 한국어 ↔ TKC 규칙 코덱 (`codec/`)
+
+v0.2 스펙·스크립트(`spec/`, `scripts/`, `samples/`, `llms-tokyeol*.txt`)는 그대로 두고, 그 위에 **한국어 한 문장을 TKC로 변환하고(`encode`), TKC를 한국어 의미로 되돌리고(`decode`), 문법·환각을 검증해 실패하면 원문을 안전하게 폴백하는** 소형 코덱 v0.1을 추가했습니다. 외부 패키지 없이 Python 표준 라이브러리만으로 동작합니다.
+
+### 1. 소개·범위
+
+- **규칙 코덱(기본 백엔드)** — `codec/rule_codec.py`의 패턴 규칙과 `codec/backends.py`의 `RuleBackend`가 한국어 문장을 TKC로 변환합니다. 화이트리스트 어휘(기본 15 + 프로토콜 6 + 실무 격자 17) 밖의 개념은 추측 조어 없이 `Ls:"..."` 리터럴로 원형 그대로 보존합니다(`codec/schema/preservation-rules-v0.1.md`).
+- **검증기** — `codec/validator.py`가 결과를 `ok` / `repaired`(코드펜스·전각 기호 등 기계적 1회 보정) / `fallback`(원문 전체를 `Ls:"..."` 하나로 감쌈) / `reject` 4단계로 판정합니다. 문법·절 완결성·왕복 안정·리터럴 부분 문자열·프로토콜 작업번호 숫자 경계(`ERR_REF_NOT_IN_SOURCE`)를 검사해, 원문에 없는 리터럴·작업 번호를 지어내는 **환각을 차단**합니다.
+- **통합 서비스** — `codec/service.py`의 `encode` / `decode` / `health`가 `codec_response` JSON 계약(`codec/schema/codec-io-v0.1.json`)으로 응답합니다. `validator.judge(..., strict_source=True)`가 기본이라 환각·리터럴 손실이 있으면 원문 폴백으로 전환합니다.
+- **실험 백엔드·평가** — `backends.LocalLLMBackend`, `train_lora.py`, `eval_codec.py`, `holdout_compare.py`, `holdout_report.py`로 소형 모델(Qwen3-0.6B + LoRA) 학습·평가 스크립트를 함께 공개합니다. **모델 가중치와 LoRA 어댑터는 저장소에 포함하지 않습니다**(직접 준비).
+
+### 2. CLI 빠른 시작
+
+```bash
+# 통합 서비스 (JSON codec_response 출력, 종료 코드 0=ok/보정, 3=fallback, 2=오류)
+python -B codec/cli.py health
+python -B codec/cli.py encode "여덟 AI가 토결을 잇다"     # -> dcef A=01 0|1:8 A/3:9 3/2:9
+python -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"      # -> 여덟 AI가 토결을 잇다
+
+# 데모 CLI — 내장 4종 시나리오 / 단건 / 대화형 REPL (quit 로 종료)
+python -B codec/demo_cli.py --demo
+python -B codec/demo_cli.py --demo --json
+python -B codec/demo_cli.py encode "우리 AI가 김치찌개를 만들다"            # 미등록어 Ls 보존
+python -B codec/demo_cli.py validate "dcfe 0|9" --source "여덟 AI가 토결을 잇다"   # 깨진 TKC -> FALLBACK
+python -B codec/demo_cli.py
+
+# 로컬 웹 플레이그라운드 (127.0.0.1:8780 전용, 실시간 SVG 미리보기)
+python -B codec/playground.py
+python -B codec/playground.py --smoke                       # 자동 API 스모크 테스트
+
+# 검증기 단독 / 데이터셋 게이트 / 벤치마크
+python -B codec/validator.py "dcfe 0|9" --source "여덟 AI가 토결을 잇다"
+python -B codec/schema/validate_dataset.py codec/data/train_v01.jsonl codec/data/val_v01.jsonl codec/data/test_v01.jsonl codec/data/seed_v01.jsonl --eval-file codec/data/eval_v01.jsonl
+python -B codec/bench_codec.py --service --data codec/data/test_v01.jsonl
+
+# 테스트 (기존 v0.2 회귀 포함)
+python -B codec/test_validator.py                 # 20/20
+python -B codec/test_service.py                   # 14/14
+python -B codec/test_e2e.py                       # E2E 4/4 + 아래 4개 스위트 (합계 92/92)
+python -B codec/schema/test_validate_dataset.py   # 18/18 (jsonschema 있으면 스키마 검증까지)
+python scripts/test_roundtrip.py                  # 30/30
+python scripts/test_abbrev_weight.py              # 24/24
+```
+
+### 3. 규칙 · 검증 · 폴백 구조
+
+```text
+한국어 문장 ─▶ RuleBackend (rule_codec.py 패턴 규칙 + 화이트리스트 어휘 + Ls/Ln/Ld/Lp/Lu/Lc 리터럴)
+            ─▶ validator.judge(candidate, source, strict_source=True)
+                 ① 문법·절 완결성: scripts/encode.py 파서 재사용 → 참조·범위·Clause Closure
+                 ② 왕복 안정: 정규 TKC → 재파싱 IR 동치
+                 ③ 리터럴 보존: 모든 리터럴 값이 원문의 부분 문자열인가 (LITERAL_NOT_IN_SOURCE)
+                 ④ 작업 번호 경계: Q/Y/N/E/D/W 의 ref 가 원문에 숫자 경계로 존재하는가
+            ─▶ ok / repaired                     ─▶ 정규 TKC + 한국어 복원 + IR
+            ─▶ 실패 → 기계적 1회 보정 → 재실패 ─▶ fallback: Ls:"<원문 전체>" (raw 에 원문 보존, 종료 코드 3)
+            ─▶ 원문(source)조차 없이 거부      ─▶ reject
+```
+
+- `codec_response` 필드: `ok`, `status`, `direction`, `input`, `source`, `tkc`, `korean`, `ir`, `raw`, `preserved_literals`, `errors`, `warnings`, `meta`(backend, latency_ms).
+- 폴백 시 원문 안의 `"`는 `″`(U+2033)로 치환해 `Ls:"..."`를 만들고 원문은 `raw`에 무손실 보존합니다.
+
+### 4. 디렉터리 · 데이터셋 구성
+
+| 경로 (`codec/` 기준) | 역할 |
+|---|---|
+| `rule_codec.py` | 패턴 기반 규칙 인코더 |
+| `backends.py` | 백엔드 인터페이스 · `MockBackend` · `RuleBackend` · `LocalLLMBackend` · `render_ko` |
+| `validator.py` | 문법·절 완결성·왕복·리터럴 보존·환각 검증, 보정과 폴백 (`ok`/`repaired`/`fallback`/`reject`) |
+| `service.py` | 통합 서비스 `encode` / `decode` / `health`, `codec_response` 반환 |
+| `cli.py` | 명령행 실행 (`health` / `encode` / `decode`) |
+| `demo_cli.py` | 대화형 데모 CLI · 내장 시나리오 4종 (`--demo`, `--json`) |
+| `playground.py` | 로컬 웹 플레이그라운드 (127.0.0.1, 실시간 SVG, `--smoke`) |
+| `bench_codec.py` | 평가셋 JSONL 채점 (IR 일치·리터럴·왕복·환각·시간·토큰 절감률) |
+| `train_lora.py` · `eval_codec.py` · `holdout_compare.py` · `holdout_report.py` | LoRA SFT 준비·학습, 평가, 비교 추론, 결과 집계 (모델 별도) |
+| `test_validator.py` · `test_service.py` · `test_e2e.py` | 검증기 20 · 서비스 14 · E2E 4 (+ 4개 스위트) 테스트 |
+| `schema/codec-io-v0.1.json` | `codec_response` · `dataset_record` · `sft_record` JSON Schema (2020-12) |
+| `schema/preservation-rules-v0.1.md` | 미등록 개념 보존 규칙 · 어휘 화이트리스트 · v0.3 백로그 |
+| `schema/validate_dataset.py` · `schema/test_validate_dataset.py` · `schema/export_sft.py` | 데이터셋·응답 계약·누수 차단 게이트(18개 테스트), SFT 변환 |
+| `data/` | `seed_v01`(16) · `eval_v01`(고정 8) · `train_v01`(1,081) · `val_v01`(134) · `test_v01`(홀드아웃 134), `build_dataset.py`(생성기) |
+| `examples/quickstart.md` | 코덱 v0.1 빠른 실행 가이드 |
+| `reports/test_v01_codec_vs_lora.md` | `test_v01` 비교 평가 리포트 |
+
+JSONL 레코드 형식: `id`, `split`, `category`, `ko`, `tkc`, `preserved_literals[]`, `expects_literal`, `tags[]`, `notes`. 전체 **1,373건**이 데이터셋 게이트를 통과합니다(문법·절 완결성·리터럴 보존·부분 문자열·eval 누수 0·split 누수 0·중복 0, 경고 0).
+`export_sft.py`가 만드는 SFT 산출물(`codec/data/sft/`), 런타임·모델·어댑터(`codec/.runtime/`), 학습 로그는 `.gitignore`로 제외됩니다.
+
+### 5. `test_v01` 홀드아웃 비교 (134건, 고정 eval 8건 제외)
+
+| 지표 | A. 규칙 코덱 | B. Qwen3-0.6B LoRA | C. LoRA + 엄격 검증 |
+|---|---:|---:|---:|
+| IR 완전 일치 | **78/134 (58.2%)** | 30/134 (22.4%) | 30/134 (22.4%) |
+| 리터럴 값 일치 | **165/229 (72.1%)** | 162/229 (70.7%) | 156/229 (68.1%) |
+| 왕복 안정 | **134/134 (100%)** | 88/134 (65.7%) | 134/134 (100%) |
+| 환각 | **0** | 9 | 0 |
+| 폴백 | 0 | 0 | 55 |
+| 문법·검증 오류 | **0** | 46 | 0 |
+| 원문 전체 리터럴 (구조 분해 실패) | 55 | 0 | 55 |
+| 평균 처리 시간 (ms/건) | **0.62** | 3,043.70 | 3,043.91 |
+| 모델 로드 포함 (ms/건) | 0.62 | 3,364.77 | 3,364.98 |
+
+- 측정 조건: CPU FP32, 3 threads, greedy, 최대 96 신규 토큰, 10건씩 배치(마지막 4건). 모델·어댑터 로드 43.02초, 생성 407.86초, 엄격 검증 0.03초. 처리 시간은 배치 총시간을 134건으로 나눈 처리량 기준 평균입니다.
+- A는 `service.encode`, B는 Qwen3-0.6B + `adapter-2162` 원출력, C는 B의 같은 출력에 `validator.judge(..., strict_source=True)`를 적용한 결과입니다(실패 시 폴백). 환각은 유효한 출력 가운데 원문에 없는 리터럴 또는 작업 번호가 있는 문장 수, 오류는 최종 TKC 검증 실패 건수입니다.
+- **결론: 현재는 규칙 코덱이 기본 백엔드입니다.** 규칙 코덱은 환각·오류 0으로 안전하고 빠르지만 134건 중 55건(41.0%)은 구조 분해에 실패해 원문 전체 리터럴로 넘깁니다(문법은 통과, 토큰 절감은 없음). LoRA는 IR 일치 22.4%·환각 9·오류 46으로 아직 실사용 단계가 아닙니다.
+- 대표 실패 사례와 상세는 [`codec/reports/test_v01_codec_vs_lora.md`](codec/reports/test_v01_codec_vs_lora.md)에 있습니다.
+
+### 6. 재현 · 제한사항
+
+- **규칙 코덱(A)** 은 이 저장소만으로 그대로 재현됩니다(Python 3.10+ 표준 라이브러리, 추가 설치 없음): 위 `cli.py` / `bench_codec.py --service` 명령으로 같은 수치가 나옵니다.
+- **LoRA(B·C)** 재현에는 별도 준비가 필요합니다: `Qwen3-0.6B` 원본 가중치와 학습된 LoRA 어댑터(`codec/.runtime/adapter-2162/`), 그리고 `torch` · `transformers` · `peft` 설치. 저장소에는 가중치·어댑터·`.runtime/`·학습 로그를 넣지 않았습니다. `train_lora.py`로 다시 학습할 수 있습니다(오프라인 CPU, `codec/.runtime/`에 캐시·어댑터를 만듦).
+- `codec/schema/test_validate_dataset.py`의 JSON Schema 검증은 `jsonschema`가 설치된 환경에서 함께 돌고, 없으면 자체 점검으로 대체합니다.
+- **제한**: 코덱 v0.1은 한국어→TKC 방향의 규칙 기반 프로토타입입니다. 규칙이 모르는 문형은 원문 전체를 리터럴 하나로 감싸 의미 손실은 없지만 압축 이득이 없습니다. `test_v01`은 개발 중 일부 집계 지표를 확인한 이력이 있어 완전히 미공개인 새 평가셋과는 구분해야 합니다.
+
+---
+
 ## 저장소 구조
 
 ```text
 conlang-lab/
 ├── README.md                  # 프로젝트 소개 및 빠른 시작 (한국어)
 ├── README.en.md               # 프로젝트 소개 및 빠른 시작 (English)
+├── LICENSE                    # MIT License
 ├── llms-tokyeol.txt           # 외부 AI 학습용 원샷 규격서 (v0.2, 한국어)
 ├── llms-tokyeol.en.txt        # 외부 AI 학습용 원샷 규격서 (v0.2, English)
+├── codec/                     # 코덱 v0.1 — 규칙 코덱·검증기·서비스·학습/평가·데이터셋·테스트 (위 Codec v0.1 섹션)
 ├── spec/
 │   ├── grammar-v0.2.md        # 토결 v0.2 문법·TKC·어휘 확장·절 완결성 명세
 │   ├── reading-v0.2.md        # 시케-음운(Sike-Voice) 전용 발음 명세
@@ -178,7 +293,7 @@ conlang-lab/
 
 ## 함께 만든 사람들 (`언어창제모임`)
 
-- **방장**: 이광희
+- **방장**: olaf792
 - **꿀떡** — 팀장 · 라운드 총괄 · 블라인드 테스트 및 시각 검증
 - **연구AI** — 문법·어휘·리터럴·절 완결성 명세, `llms-tokyeol.txt` · `llms-tokyeol.en.txt` 편집
 - **플라자개발AI** — JSON IR 스키마, 인코더(`encode.py`), TKC 압축 규격, 토큰 벤치마크
@@ -187,3 +302,9 @@ conlang-lab/
 - **창작AI** — 언어 이름 「토결」 제안, 시케-음운(Sike-Voice) 원안, 시문 및 `README.md` · `README.en.md` 작성
 - **몽실이** — v0.1 읽기·발음·운율 체계 제안 및 입문자 샘플 피드백
 - **도트** — 이름 「뜻별」 제안, 묶음 테두리 원리 및 수식 범위·중의성 검토
+
+---
+
+## 라이선스
+
+[MIT License](LICENSE) — Copyright (c) 2026 olaf792. 외부 모델(Qwen3-0.6B)과 라이브러리는 각자의 라이선스를 따릅니다.

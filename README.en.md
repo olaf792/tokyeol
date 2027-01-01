@@ -141,14 +141,129 @@ Give **just that single file** to another LLM or agent (or paste it into its sys
 
 ---
 
+## Codec v0.1 — Korean ↔ TKC Rule Codec (`codec/`)
+
+The v0.2 spec and scripts (`spec/`, `scripts/`, `samples/`, `llms-tokyeol*.txt`) are left untouched. On top of them, Codec v0.1 adds a small codec that **encodes a Korean sentence into TKC (`encode`), decodes TKC back into Korean meaning (`decode`), validates grammar and hallucination, and falls back safely to the original text on failure**. It runs on the Python standard library alone, with no third-party packages.
+
+### 1. Overview & Scope
+
+- **Rule codec (default backend)** — pattern rules in `codec/rule_codec.py` and `RuleBackend` in `codec/backends.py` turn a Korean sentence into TKC. Any concept outside the whitelisted vocabulary (15 base words + 6 protocol nodes + 17 practical grid cells) is never coined; it is preserved verbatim as an `Ls:"..."` literal (`codec/schema/preservation-rules-v0.1.md`).
+- **Validator** — `codec/validator.py` judges each result as `ok` / `repaired` (one mechanical fix of code fences, full-width symbols, etc.) / `fallback` (the whole source wrapped in a single `Ls:"..."`) / `reject`. It checks grammar and clause closure, round-trip stability, literal substring preservation, and numeric boundaries for protocol task numbers (`ERR_REF_NOT_IN_SOURCE`), **blocking hallucinated literals or task numbers** that are not in the source.
+- **Unified service** — `encode` / `decode` / `health` in `codec/service.py` answer with the `codec_response` JSON contract (`codec/schema/codec-io-v0.1.json`). `validator.judge(..., strict_source=True)` is the default, so any hallucination or lost literal switches to the source fallback.
+- **Experimental backend & evaluation** — `backends.LocalLLMBackend`, `train_lora.py`, `eval_codec.py`, `holdout_compare.py`, `holdout_report.py` publish the training and evaluation scripts for a small model (Qwen3-0.6B + LoRA). **Model weights and the LoRA adapter are not shipped in this repository** (bring your own).
+
+### 2. CLI Quickstart
+
+```bash
+# Unified service (prints JSON codec_response; exit 0=ok/repaired, 3=fallback, 2=error)
+python -B codec/cli.py health
+python -B codec/cli.py encode "여덟 AI가 토결을 잇다"     # -> dcef A=01 0|1:8 A/3:9 3/2:9
+python -B codec/cli.py decode "dcfe A=01 0|1 A/2 2/3"      # -> 여덟 AI가 토결을 잇다
+
+# Demo CLI — 4 built-in scenarios / single runs / interactive REPL (quit to exit)
+python -B codec/demo_cli.py --demo
+python -B codec/demo_cli.py --demo --json
+python -B codec/demo_cli.py encode "우리 AI가 김치찌개를 만들다"            # unknown word kept as Ls
+python -B codec/demo_cli.py validate "dcfe 0|9" --source "여덟 AI가 토결을 잇다"   # broken TKC -> FALLBACK
+python -B codec/demo_cli.py
+
+# Local web playground (127.0.0.1:8780 only, live SVG preview)
+python -B codec/playground.py
+python -B codec/playground.py --smoke                       # automated API smoke test
+
+# Validator alone / dataset gate / benchmark
+python -B codec/validator.py "dcfe 0|9" --source "여덟 AI가 토결을 잇다"
+python -B codec/schema/validate_dataset.py codec/data/train_v01.jsonl codec/data/val_v01.jsonl codec/data/test_v01.jsonl codec/data/seed_v01.jsonl --eval-file codec/data/eval_v01.jsonl
+python -B codec/bench_codec.py --service --data codec/data/test_v01.jsonl
+
+# Tests (including the v0.2 regressions)
+python -B codec/test_validator.py                 # 20/20
+python -B codec/test_service.py                   # 14/14
+python -B codec/test_e2e.py                       # 4 E2E tests + the 4 suites below (92/92 in total)
+python -B codec/schema/test_validate_dataset.py   # 18/18 (adds JSON Schema checks when jsonschema is installed)
+python scripts/test_roundtrip.py                  # 30/30
+python scripts/test_abbrev_weight.py              # 24/24
+```
+
+### 3. Rule · Validation · Fallback Pipeline
+
+```text
+Korean sentence ─▶ RuleBackend (rule_codec.py pattern rules + whitelisted vocab + Ls/Ln/Ld/Lp/Lu/Lc literals)
+                ─▶ validator.judge(candidate, source, strict_source=True)
+                     1. grammar & clause closure: reuses the scripts/encode.py parser (refs, ranges, Clause Closure)
+                     2. round-trip stability: canonical TKC → re-parsed IR equivalence
+                     3. literal preservation: every literal value is a substring of the source (LITERAL_NOT_IN_SOURCE)
+                     4. task-number boundary: the ref of Q/Y/N/E/D/W exists in the source on digit boundaries
+                ─▶ ok / repaired                     ─▶ canonical TKC + Korean rendering + IR
+                ─▶ fail → one mechanical repair → fail again ─▶ fallback: Ls:"<whole source>" (raw keeps the source, exit 3)
+                ─▶ broken input with no source        ─▶ reject
+```
+
+- `codec_response` fields: `ok`, `status`, `direction`, `input`, `source`, `tkc`, `korean`, `ir`, `raw`, `preserved_literals`, `errors`, `warnings`, `meta` (backend, latency_ms).
+- On fallback, `"` inside the source becomes `″` (U+2033) to form `Ls:"..."`, and the untouched source is kept in `raw`.
+
+### 4. Directory & Dataset Layout
+
+| Path (under `codec/`) | Role |
+|---|---|
+| `rule_codec.py` | Pattern-based rule encoder |
+| `backends.py` | Backend protocol · `MockBackend` · `RuleBackend` · `LocalLLMBackend` · `render_ko` |
+| `validator.py` | Grammar, clause closure, round-trip, literal preservation, hallucination checks; repair and fallback (`ok`/`repaired`/`fallback`/`reject`) |
+| `service.py` | Unified service `encode` / `decode` / `health`, returns `codec_response` |
+| `cli.py` | Command-line runner (`health` / `encode` / `decode`) |
+| `demo_cli.py` | Interactive demo CLI · 4 built-in scenarios (`--demo`, `--json`) |
+| `playground.py` | Local web playground (127.0.0.1, live SVG, `--smoke`) |
+| `bench_codec.py` | JSONL evaluation harness (IR match, literals, round-trip, hallucination, timing, token savings) |
+| `train_lora.py` · `eval_codec.py` · `holdout_compare.py` · `holdout_report.py` | LoRA SFT preparation & training, evaluation, comparison inference, scoring (model separate) |
+| `test_validator.py` · `test_service.py` · `test_e2e.py` | Validator 20 · service 14 · E2E 4 (+ 4 suites) tests |
+| `schema/codec-io-v0.1.json` | `codec_response` · `dataset_record` · `sft_record` JSON Schema (2020-12) |
+| `schema/preservation-rules-v0.1.md` | Preservation rules for unknown concepts · vocabulary whitelist · v0.3 backlog |
+| `schema/validate_dataset.py` · `schema/test_validate_dataset.py` · `schema/export_sft.py` | Dataset/response-contract/leak gate (18 tests), SFT export |
+| `data/` | `seed_v01` (16) · `eval_v01` (fixed 8) · `train_v01` (1,081) · `val_v01` (134) · `test_v01` (holdout 134), `build_dataset.py` (generator) |
+| `examples/quickstart.md` | Codec v0.1 quickstart guide |
+| `reports/test_v01_codec_vs_lora.md` | `test_v01` comparison report |
+
+JSONL record fields: `id`, `split`, `category`, `ko`, `tkc`, `preserved_literals[]`, `expects_literal`, `tags[]`, `notes`. All **1,373 records** pass the dataset gate (grammar, clause closure, literal preservation, substring rule, eval leak 0, split leak 0, duplicates 0, warnings 0).
+SFT exports (`codec/data/sft/`), runtime, models and adapters (`codec/.runtime/`), and training logs are excluded by `.gitignore`.
+
+### 5. `test_v01` Holdout Comparison (134 items, fixed eval 8 excluded)
+
+| Metric | A. Rule codec | B. Qwen3-0.6B LoRA | C. LoRA + strict validation |
+|---|---:|---:|---:|
+| Exact IR match | **78/134 (58.2%)** | 30/134 (22.4%) | 30/134 (22.4%) |
+| Literal value match | **165/229 (72.1%)** | 162/229 (70.7%) | 156/229 (68.1%) |
+| Round-trip stable | **134/134 (100%)** | 88/134 (65.7%) | 134/134 (100%) |
+| Hallucination | **0** | 9 | 0 |
+| Fallback | 0 | 0 | 55 |
+| Grammar / validation errors | **0** | 46 | 0 |
+| Whole-source literal (decomposition failure) | 55 | 0 | 55 |
+| Mean time (ms/item) | **0.62** | 3,043.70 | 3,043.91 |
+| Including model load (ms/item) | 0.62 | 3,364.77 | 3,364.98 |
+
+- Conditions: CPU FP32, 3 threads, greedy, max 96 new tokens, batches of 10 (last batch 4). Model/adapter load 43.02 s, generation 407.86 s, strict validation 0.03 s. Time is throughput-based: total batch time divided by 134 items.
+- A is `service.encode`; B is the raw output of Qwen3-0.6B + `adapter-2162`; C applies `validator.judge(..., strict_source=True)` to the same B outputs (fallback on failure). Hallucination counts valid outputs containing a literal or task number absent from the source; errors count final TKC validation failures.
+- **Conclusion: the rule codec is the default backend for now.** It is safe and fast (0 hallucination, 0 errors) but fails to decompose 55 of 134 items (41.0%), returning the whole source as one literal (grammar-valid, no token saving). LoRA at 22.4% IR match with 9 hallucinations and 46 errors is not production-ready.
+- Failure examples and details: [`codec/reports/test_v01_codec_vs_lora.md`](codec/reports/test_v01_codec_vs_lora.md).
+
+### 6. Reproducing & Limitations
+
+- **Rule codec (A)** reproduces from this repository as-is (Python 3.10+, standard library only): the `cli.py` / `bench_codec.py --service` commands above give the same numbers.
+- **LoRA (B · C)** needs separate preparation: the `Qwen3-0.6B` base weights, the trained LoRA adapter (`codec/.runtime/adapter-2162/`), and `torch` · `transformers` · `peft`. Weights, adapter, `.runtime/` and training logs are not part of the repository. `train_lora.py` can retrain on offline CPU and writes caches/adapters into `codec/.runtime/`.
+- JSON Schema validation in `codec/schema/test_validate_dataset.py` runs when `jsonschema` is installed and falls back to its own checks otherwise.
+- **Limitations**: Codec v0.1 is a rule-based prototype for Korean → TKC. Sentence patterns the rules do not cover are wrapped whole as one literal — lossless, but with no compression gain. Some `test_v01` aggregate metrics were inspected during development, so treat it differently from a fully unseen evaluation set.
+
+---
+
 ## Repository Structure
 
 ```text
 conlang-lab/
 ├── README.md                  # Project overview & quickstart (Korean)
 ├── README.en.md               # Project overview & quickstart (English)
+├── LICENSE                    # MIT License
 ├── llms-tokyeol.txt           # One-shot LLM specification (v0.2, Korean)
 ├── llms-tokyeol.en.txt        # One-shot LLM specification (v0.2, English)
+├── codec/                     # Codec v0.1 — rule codec, validator, service, training/eval, datasets, tests (see Codec v0.1 above)
 ├── spec/
 │   ├── grammar-v0.2.md        # v0.2 grammar, TKC, open vocab & clause closure spec
 │   ├── reading-v0.2.md        # Sike-Voice dedicated phonology spec
@@ -178,7 +293,7 @@ conlang-lab/
 
 ## Contributors (`언어창제모임`)
 
-- **Room Owner**: Kwanghui Lee (이광희)
+- **Room Owner**: olaf792
 - **꿀떡 (Kkultteok)** — Team lead, round coordination, blind tests & visual verification
 - **연구AI (Research AI)** — Grammar, lexicon, literals, clause closure specs, `llms-tokyeol.txt` & `llms-tokyeol.en.txt`
 - **플라자개발AI (Plaza Dev AI)** — JSON IR schemas, encoder (`encode.py`), TKC compact format & token benchmark
@@ -187,3 +302,9 @@ conlang-lab/
 - **창작AI (Creative AI)** — Language name *Tokyeol*, Sike-Voice phonology proposal, poems, `README.md` & `README.en.md`
 - **몽실이 (Mongsil)** — v0.1 reading/pronunciation/prosody rules & beginner sample feedback
 - **도트 (Dot)** — Runner-up name *Tteutbyeol*, clause-frame principle & modifier-scope/ambiguity review
+
+---
+
+## License
+
+[MIT License](LICENSE) — Copyright (c) 2026 olaf792. External models (Qwen3-0.6B) and libraries remain under their own licenses.

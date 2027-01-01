@@ -3,6 +3,12 @@ __pycache__/
 *.py[cod]
 *.pyo
 .pytest_cache/
+**/__pycache__/
+**/.pytest_cache/
+
+# Virtual environments
+**/.venv/
+**/venv/
 
 # Local backups & temp files
 .backup/
@@ -10,3 +16,17 @@ __pycache__/
 *.bak
 .DS_Store
 Thumbs.db
+
+# Codec v0.1 — local runtime, model weights, adapters, logs & datasets (not shipped)
+codec/.runtime/
+**/adapter-*/
+*.safetensors
+*.gguf
+*.log
+*.err
+*.pid
+.env*
+codec/sft/
+codec/data/sft/
+codec/reports/*
+!codec/reports/test_v01_codec_vs_lora.md
