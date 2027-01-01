@@ -279,6 +279,24 @@ python -B codec/bench_codec.py --service --data codec/data/test_v01.jsonl
 
 ---
 
+## Codec v0.3.5 — Rounds 3–5: Hybrid Partial Decomposition, 1-char Literal Prefixes, P2 Speech Acts
+
+Based on the whole-sentence fallbacks, token overhead and speech-act errors seen in live rounds 2–5 (`codec/eval_live/`), the rule codec was extended through v0.3 (P0 · P1) and v0.3.5 (P1 · P2). Existing v0.1/v0.2 behavior and the `test_v01` baseline are preserved.
+
+- **P0 hybrid partial decomposition (`codec/partial_parser.py`, `codec/backends.py`)**: when every existing rule fails (`frame` → `RULES` → regex), the encoder no longer gives up on the whole sentence as one `Ls:"..."`; it extracts only general Korean grammatical cues (pronoun subjects, tense/mood/speech-act markers, particle stripping, clause connectives) and decomposes locally, keeping content words as source-substring literals (`Lv`/`Lt`/`Ln`/`Ls`) with no content dictionary. 3R 14 sentences + 4R U1–U6 (6) + 5R unseen 5 = **25/25 decomposed** (fallback 0/25, `strict_source` ok 25/25, round-trip 25/25).
+- **Multi-sentence splitting (`codec/service.py`)**: a line holding several sentences is split by `partial_parser.split_sentences()` and encoded/restored as one sentence per line (3R 8 turns → 8/8 split, 14 lines).
+- **1-char literal prefixes and smart `_`/quotes (`scripts/encode.py`, `scripts/decode.py`, `scripts/render_svg.py`, `spec/grammar-v0.3.5-draft.md`)**: `^` predicate (`Lv`), `$` time (`Lt`), `&` Korean quantity (`Ln`) and bare Korean `Ls` (e.g. `^괜찮`, `$밤`, `포트_충돌`). A single space is written `_`; two or more spaces or symbols use `"..."`. The new literal types `v`/`t` are reflected in the IR schemas (`codec/schema/codec-io-v0.1.json`, `spec/format-v0.2.json`) and the dataset gate.
+- **P2 quality and speech acts**: 못 negation `]` (`polarity=NEG`, `negation=ABILITY`), exclamation `}` (`exclaim=true`), topic-first ordering (`원인은 "DB 커넥션 풀" ^꽉_차 = ^생긴_문제예`) and speech-act endings (`-게`, `-래`, `…어때요`). The round 4 restoration errors in B2-1, C2-1 and C2-2 (topic order, `우산은 안 챙겼는데…`, `내가 살 것이다`) are resolved.
+- **Effect (approximate tokens, `approx_tokens`)**:
+  - 3R 14 sentences: Korean 232t → r4 279t (+20.3%) → **r5 246t (+6.0%, -33t)**
+  - 4R U1–U6 (6): 133t → 159t → **132t (-0.8%, -27t)** — shorter than Korean
+  - 5R unseen 5: 94t → **95t (+1.1%)**, 5/5 decomposed
+  - Measured BPE (`cl100k_base`, separate probe): U1–U6 187→183 (**-2.1%**), 5R 131→121 (**-7.6%**), 3R 14 sentences 322→325 (+0.9%)
+- **`test_v01` (134 items)**: OK 134/134 · IR 78/134 unchanged · literals 165/229 → **186/229** · whole-source literals 55 → **11** · round-trip 134/134 · hallucination 0. Approximate tokens v0.2 3112 → **3351**, which is **-58t vs r4** (longer than v0.2 since more sentences are decomposed).
+- **New tests**: `scripts/test_v03_clauses.py` 13/13 · `scripts/test_v03.py` 15/15 · `scripts/test_v035_p2.py` 3/3 — all 13 test files pass.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -289,8 +307,11 @@ conlang-lab/
 ├── llms-tokyeol.txt           # One-shot LLM specification (v0.2, Korean)
 ├── llms-tokyeol.en.txt        # One-shot LLM specification (v0.2, English)
 ├── codec/                     # Codec v0.1 — rule codec, validator, service, training/eval, datasets, tests (see Codec v0.1 above)
-│   └── eval_live/             # Live test records (live_round1·2, round2_before.json, round 1 transcript)
+│   ├── partial_parser.py      # v0.3 hybrid partial decomposition parser (Codec v0.3.5)
+│   └── eval_live/             # Live test records (live_round1~5, round2/4_before.json, round 1 transcript)
 ├── spec/
+│   ├── grammar-v0.3.5-draft.md # v0.3.5 draft: 1-char prefixes ^/$/& · P2 speech acts (Codec v0.3.5)
+│   ├── grammar-v0.3-draft.md  # v0.3 draft: hybrid partial decomposition, Lv/Lt literals & implicit edges
 │   ├── grammar-v0.2.md        # v0.2 grammar, TKC, open vocab & clause closure spec (incl. R6 condition edge)
 │   ├── reading-v0.2.md        # Sike-Voice dedicated phonology spec
 │   ├── format-v0.2.json       # v0.2 JSON IR schema (JSON Schema 2020-12)
@@ -308,6 +329,9 @@ conlang-lab/
 │   ├── test_round2_d4.py      # Round 2 decoder D4 & condition edge R6 tests (11 passed)
 │   ├── test_round2_daily.py   # Round 2 daily/colloquial compact-frame tests (12 sentences, 6 turns)
 │   ├── test_compact.py        # % compact frames & token counts
+│   ├── test_v03.py            # v0.3 partial decomposition & Lv/Lt literal tests (15 passed)
+│   ├── test_v03_clauses.py    # v0.3 clause splitting & implicit edge tests (13 passed)
+│   ├── test_v035_p2.py        # v0.3.5 못-negation, exclamation & speech-act tests (3 passed)
 │   └── bench_tokens.py        # TLN vs TKC vs Korean token/char benchmark
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 sample: Hello, Tokyeol (dark)

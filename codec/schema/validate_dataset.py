@@ -95,11 +95,14 @@ def _norm_ko(text: str) -> str:
 
 
 def _extract_features(tkc: str, responses: list[dict[str, Any]]) -> dict[str, bool]:
+    ability = exclaim = False
     has_neg = has_past = has_fut = has_int = has_imp = has_conf = False
     has_r4 = has_dashed = has_proto = has_lit = has_ls = False
     for r in responses:
         ir = r.get("ir") or {}
         for n in ir.get("nodes", []):
+            ability |= n.get("negation") == "ABILITY"
+            exclaim |= bool(n.get("exclaim"))
             if n.get("polarity") == "NEG":
                 has_neg = True
             if n.get("tense") == "PAST":
@@ -124,7 +127,7 @@ def _extract_features(tkc: str, responses: list[dict[str, Any]]) -> dict[str, bo
             if e.get("style") == "dashed":
                 has_dashed = True
     return {
-        "neg": has_neg,
+        "neg": has_neg, "ability": ability, "exclaim": exclaim,
         "past": has_past,
         "fut": has_fut,
         "int": has_int,

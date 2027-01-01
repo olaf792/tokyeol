@@ -6,7 +6,7 @@
   "$defs": {
     "lit_type": {
       "type": "string",
-      "enum": ["s", "n", "d", "p", "u", "c"],
+      "enum": ["s", "n", "d", "p", "u", "c", "v", "t"],
       "description": "v0.2 리터럴 타입 6종: s(문자열/고유명사/미등록개념), n(수치+단위), d(날짜/시각), p(경로), u(URL), c(코드)"
     },
     "status": {

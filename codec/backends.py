@@ -209,6 +209,17 @@ class RuleBackend:
         greeting = re.fullmatch(r"안녕,\s*(.+)", text)
         if greeting:
             return f'l* Ls:"{greeting[1]}" 0~1'
+        # P0 hybrid partial decomposition before whole-sentence Ls fallback.
+        pmod = f"{__package__}.partial_parser" if __package__ else "partial_parser"
+        try:
+            pp = importlib.import_module(pmod)
+        except ModuleNotFoundError as exc:
+            if exc.name != pmod:
+                raise
+        else:
+            partial = pp.encode_partial(text)
+            if partial:
+                return partial
         # Unknown boundaries: retain the entire phrase rather than guessing a stem.
         return f'Ls:"{text}"'
 

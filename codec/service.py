@@ -2,9 +2,10 @@
 from time import perf_counter
 
 if __package__:
-    from . import validator
+    from . import partial_parser, validator
     from .backends import RuleBackend, render_ko
 else:
+    import partial_parser
     import validator
     from backends import RuleBackend, render_ko
 
@@ -57,6 +58,31 @@ def convert(direction, text, *, backend=None, source=None):
 
 
 def encode(text, backend=None):
+    if isinstance(text, str) and not any(c in text for c in "\r\n"):
+        sents = partial_parser.split_sentences(text)
+        if len(sents) > 1:
+            start = perf_counter()
+            engine = backend or RuleBackend()
+            parts = [convert("encode", s, backend=engine) for s in sents]
+            ok_all = all(p["ok"] for p in parts)
+            tkc = "\n".join(p["tkc"] for p in parts if p.get("tkc"))
+            korean = "\n".join(p["korean"] for p in parts if p.get("korean"))
+            return dict(
+                ok=ok_all,
+                status="ok" if ok_all else "fallback",
+                direction="encode",
+                input=text,
+                source=text,
+                tkc=tkc,
+                korean=korean,
+                ir=None,
+                raw=None,
+                preserved_literals=[lit for p in parts for lit in p.get("preserved_literals", [])],
+                errors=[err for p in parts for err in p.get("errors", [])],
+                warnings=[w for p in parts for w in p.get("warnings", [])],
+                sentences=parts,
+                meta=dict(backend=engine.name, latency_ms=round((perf_counter() - start) * 1000, 3)),
+            )
     return convert("encode", text, backend=backend)
 
 

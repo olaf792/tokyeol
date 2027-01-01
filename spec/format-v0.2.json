@@ -30,7 +30,9 @@
         "confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 1.0 },
         "tense": { "enum": ["PAST", "PRES", "FUT"], "default": "PRES" },
         "polarity": { "enum": ["POS", "NEG"], "default": "POS" },
-        "mood": { "enum": ["DEC", "INT", "IMP"], "default": "DEC" }
+        "mood": { "enum": ["DEC", "INT", "IMP"], "default": "DEC" },
+        "negation": { "description": "v0.3.5 못 부정. polarity=NEG 와 함께 쓴다", "const": "ABILITY" },
+        "exclaim": { "description": "v0.3.5 감탄", "const": true }
       }
     },
     "atomNode": {
@@ -39,7 +41,7 @@
       "allOf": [{ "$ref": "#/$defs/marks" }],
       "required": ["word", "primary"],
       "properties": {
-        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true, "negation": true, "exclaim": true,
         "kind": { "const": "atom" },
         "word": {
           "description": "W01~W15 | CX | CX+CY | CX+CY+CZ | C7:n",
@@ -60,7 +62,7 @@
       "allOf": [{ "$ref": "#/$defs/marks" }],
       "required": ["kind", "litType", "value"],
       "properties": {
-        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true, "negation": true, "exclaim": true,
         "kind": { "const": "literal" },
         "litType": { "enum": ["s", "n", "d", "p", "u", "c"] },
         "value": { "type": "string" },
@@ -74,7 +76,7 @@
       "allOf": [{ "$ref": "#/$defs/marks" }],
       "required": ["kind", "proto"],
       "properties": {
-        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true,
+        "id": true, "confidence": true, "tense": true, "polarity": true, "mood": true, "negation": true, "exclaim": true,
         "kind": { "const": "protocol" },
         "proto": { "enum": ["Q", "Y", "N", "E", "D", "W"] },
         "ref": { "anyOf": [{ "type": "string", "pattern": "^\\d+$" }, { "type": "null" }] },

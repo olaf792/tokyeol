@@ -30,7 +30,7 @@ try:
 except Exception:  # 디코더가 없어도 검증기는 동작
     D = None
 
-FULLWIDTH = str.maketrans({"“": '"', "”": '"', "＂": '"', "｜": "|", "／": "/", "＝": "=", "＋": "+", "～": "~",
+FULLWIDTH = str.maketrans({"］": "]", "｝": "}", "＾": "^", "＄": "$", "＆": "&", "“": '"', "”": '"', "＂": '"', "｜": "|", "／": "/", "＝": "=", "＋": "+", "～": "~",
                            "－": "-", "：": ":", "＠": "@", "　": " ", "‘": "'", "’": "'", "，": ",",
                            "＜": "<", "＞": ">", "！": "!", "？": "?", "＊": "*"})
 
@@ -123,6 +123,8 @@ def repair(tkc: str) -> str:
 
 def fallback_tkc(source: str) -> str:
     # v0.2 리터럴은 큰따옴표를 담지 못함 → ″(U+2033)로 치환하고 raw 에 원문 그대로 보존
+    if len(source.splitlines()) > 1:
+        return "\n".join(fallback_tkc(line) for line in source.splitlines() if line.strip())
     return 'Ls:"' + source.replace('"', "\u2033") + '"'
 
 
@@ -131,6 +133,16 @@ def literal_warnings(irs, source):
     if not source:
         return []
     out = []
+    if len(irs) > 1:
+        lines = [s for s in source.splitlines() if s.strip()]
+        if len(lines) == 1:
+            if __package__:
+                from .partial_parser import split_sentences
+            else:
+                from partial_parser import split_sentences
+            lines = split_sentences(source)
+        if len(lines) == len(irs):
+            return [w for ir, line in zip(irs, lines) for w in literal_warnings([ir], line)]
     for ir in irs:
         for n in ir["nodes"]:
             v = n.get("value") if n.get("kind") == "literal" else n.get("payload")
@@ -143,7 +155,8 @@ def literal_warnings(irs, source):
     return out
 
 
-REASON = {"s": "unregistered", "n": "number_unit", "d": "date", "p": "path", "u": "url", "c": "code"}
+REASON = {"s": "unregistered", "n": "number_unit", "d": "date", "p": "path", "u": "url", "c": "code",
+          "v": "unregistered", "t": "date"}
 
 
 def preserved(irs):

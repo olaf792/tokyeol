@@ -34,8 +34,9 @@ def meaning(code):
 
 def marks(n):
     return ({"PRES": "", "PAST": "<", "FUT": ">"}[n.get("tense", "PRES")]
-            + {"POS": "", "NEG": "!"}[n.get("polarity", "POS")]
-            + {"DEC": "", "INT": "?", "IMP": "*"}[n.get("mood", "DEC")])
+            + {"POS": "", "NEG": "]" if n.get("negation") == "ABILITY" else "!"}[n.get("polarity", "POS")]
+            + {"DEC": "", "INT": "?", "IMP": "*"}[n.get("mood", "DEC")]
+            + ("}" if n.get("exclaim") else ""))
 
 
 def decode(doc, tln=False):
@@ -175,7 +176,7 @@ PAIRS = {f"C{i//8+1}+C{i%8+1}": w for i, w in enumerate(GRID)}
 
 def literal(n, compact):
     typ, value = n["litType"], str(n["value"])
-    if typ not in ("s", "n", "d", "p", "u", "c"):
+    if typ not in ("s", "n", "d", "p", "u", "c", "v", "t"):
         raise ValueError("리터럴 타입 오류")
     if not compact:
         return value
@@ -236,7 +237,7 @@ def check(doc):
         marks(n)
         if not 0 <= n.get("confidence", 1) <= 1:
             raise ValueError("확신도 오류")
-        if n.get("primary") == "C2" or n.get("word", "").split("+")[0] in ("C2", "W06", "W11"):
+        if n.get("litType") == "v" or n.get("primary") == "C2" or n.get("word", "").split("+")[0] in ("C2", "W06", "W11"):
             acts.add(k)
     edges = doc.get("edges", [])
     for e in edges:
@@ -302,6 +303,93 @@ def condition_form(text):
     return stem + ("면" if final in (0, 8) else "으면") + tags
 
 
+_DEICTIC_TIME = {"오늘", "내일", "모레", "어제", "그제", "방금", "지금", "아까", "이따", "이따가",
+                 "매일", "매주", "매달", "올해", "작년", "내년"}
+_TIME_POSTPOS = ("에는", "부터는", "까지는", "에", "부터", "까지", "으로", "로", "쯤", "경", "동안", "중", "마다")
+
+
+def _polite(s):
+    """어미를 뗀 용언 표면 + '-요' 꼴. 이미 '-아/어' 로 줄어든 표면(와·해·어때·돼)은 '요', 어간은 모음조화."""
+    code = ord(s[-1]) - 44032
+    if not 0 <= code < 11172:
+        return s + "요"
+    vowel, tail = code // 28 % 21, code % 28
+    if tail:
+        return s + ("아요" if vowel in (0, 8) and tail != 20 else "어요")
+    return s + "요" if vowel in (0, 1, 4, 5, 6, 7, 9, 10, 14) and not s.endswith("하") else None
+
+
+def verb_surface(node, relation=None):
+    s = node["value"]
+    if not s.strip():
+        raise ValueError("빈 술어")
+    flags = marks(node)
+    guess = node.get("confidence", 1) < 1
+
+    def last():
+        code = ord(s[-1]) - 44032
+        return (code % 28, code // 28 % 21) if 0 <= code < 11172 else (0, None)
+
+    if "!" in flags or "]" in flags:
+        s = ("못 " if "]" in flags else "안 ") + s
+    tail, vowel = last()
+    if "<" in flags and tail != 20 and vowel is not None:      # '내리지 않았' → 내리 + 과거
+        word = s.rsplit(" ", 1)
+        s = " ".join(word[:-1] + [past_stem(word[-1])])
+        tail, vowel = last()
+    spoken = s.endswith(("게", "래")) and len(s) > 1 and (ord(s[-2]) - 44032) % 28 == 8   # 약속 -ㄹ게 · 의향 -ㄹ래
+    if relation == "R6":
+        s += "" if s.endswith("면") else "으면" if tail and tail != 8 else "면"
+    elif relation == "R4":
+        if not s.endswith(("서","니까","때문에")):
+            if s.endswith("하"):
+                s = s[:-1]+"해서"
+            elif not tail and vowel in (0, 1, 4, 6, 9, 10, 14):
+                s += "서"
+            else:
+                s += "기 때문에"
+    elif relation == "R5":
+        s += "" if s.endswith(("데","지만","도")) else "는데"
+    elif relation == "R1":
+        s += "" if s.endswith(("고", "면서", "서")) else "고"
+    elif spoken:
+        s += "요" + ("?" if "?" in flags else "")
+    elif ">" in flags:
+        if tail != 8:
+            s = s + "을" if tail or vowel is None else s[:-1] + chr(ord(s[-1]) + 8)
+        if "?" in flags:
+            s += " 것 같나요?" if guess else "까요?"
+        else:
+            s += " 것 같다" if guess else " 것이다"
+    elif "?" in flags:
+        if tail == 8:
+            s += "까요?"
+        elif tail == 17 and s[-1] in "합입됩십":
+            s += "니까?"
+        else:
+            fused = _polite(s) == s + "요" and not s.endswith("예")       # '어때' 는 그대로, '요' 는 표면에 있으면 보존
+            s = (s if fused or s.endswith("요") else _polite(s) or s + "나요") + "?"
+    elif "*" in flags:
+        if not s.endswith(("자", "시다")):
+            if tail == 8:
+                s, tail = s[:-1] + chr(ord(s[-1]) - 8), 0
+            s += "으세요" if tail else "세요"
+    elif not s.endswith(("다","요")):
+        if s.endswith("야"):
+            s += " 한다"
+        elif tail == 17 and s[-1] in "합입됩깁갑십":
+            s += "니다"
+        elif not tail and _polite(s):
+            s = _polite(s)
+        else:
+            s += "다"
+    if "}" in flags and relation is None:
+        s += "!"
+    if guess:
+        s += f"(확신도 {node['confidence']:g})"
+    return s
+
+
 def korean(doc):
     compact = encode.emit_tkc(doc)
     if compact.startswith("%"):
@@ -314,7 +402,7 @@ def korean(doc):
 
     def proto_text(n, payload_first=False):
         p, ref, data = n["proto"], str(n.get("ref") or ""), n.get("payload")
-        label = PROTO_NEG[p] if "!" in marks(n) else PROTO[p]
+        label = PROTO_NEG[p] if n.get("polarity") == "NEG" else PROTO[p]
         text = (ref + "번 " if ref else "") + label
         if data is not None:
             arg = literal(data, False) if isinstance(data, dict) else str(data)
@@ -329,9 +417,9 @@ def korean(doc):
         for f in flags:
             if f == "*" and n.get("word") == "W12":
                 continue
-            if f == "!" and skip_neg:
+            if f in "!]" and skip_neg:
                 continue
-            tags.append({"<": "과거", ">": "미래", "!": "부정", "?": "의문", "*": "청유"}[f])
+            tags.append({"<": "과거", ">": "미래", "!": "부정", "?": "의문", "*": "청유", "]": "불가", "}": "감탄"}[f])
         if c < 1:
             tags.append(f"확신도 {c:g}")
         return f"{base}({', '.join(tags)})" if tags else base
@@ -342,6 +430,8 @@ def korean(doc):
         stem = verb[:-1]
         if "!" in flags:
             stem += "지 않"
+        if "]" in flags:
+            stem += "지 못하"
         if "<" in flags:
             stem = past_stem(stem)
         if "*" in flags:
@@ -359,7 +449,7 @@ def korean(doc):
         else:
             ending = "는가?" if "?" in flags else "다"
         conf_word = ("모르겠지만" if c == 0 else "혹시" if c < .5 else "아마" if c < .75 else "거의 확실히") if c < 1 else ""
-        return conf_word, stem + ending
+        return conf_word, stem + ending + ("!" if "}" in flags else "")
 
     def phrase(k, path=frozenset()):
         if k in path:
@@ -429,7 +519,46 @@ def korean(doc):
         end = " 상태다" if n.get("primary") == "C3" else "이다"
         return " ".join(parts + extra + [decorate_node(token(n), n) + end])
 
+    def literal_clause(keys, relation=None):
+        verbs = [k for k in nodes if k in keys and nodes[k].get("litType") == "v"]
+        if len(verbs) != 1:
+            return None
+        v = verbs[0]
+        parts = []
+        used = {v}
+        at = {k: i for i, k in enumerate(nodes)}
+        before = [(a, "R3") for a,b in actions if b == v] + [(a, "R2") for a,b in mods if b == v]
+        def front(p):                                 # 은/는 주제어는 원문 위치, 그 밖은 주체 → 수식 순
+            value = nodes[p[0]].get("value", "") if p[0] in nodes else ""
+            topic = nodes.get(p[0], {}).get("litType") == "s" and value.endswith(("은", "는"))
+            return (0 if topic or p[1] == "R3" else 1, min(at[k] for k in scope[p[0]]) if topic or p[1] == "R3" else 0)
+        for a, rel in sorted(before, key=front):
+            if scope[a] <= keys and rel == "R3":
+                val = phrase(a)
+                parts.append({"나":"내가","너":"네가"}.get(val, val+particle(val,"이가")))
+                used.update(scope[a])
+            elif scope[a] <= keys:
+                val = phrase(a)
+                if a in nodes and nodes[a].get("litType") == "t":
+                    raw_t = str(nodes[a].get("value", ""))
+                    if (raw_t and raw_t not in _DEICTIC_TIME
+                            and not raw_t.endswith(_TIME_POSTPOS)):
+                        val += "에"
+                parts.append(val)
+                used.update(scope[a])
+        for a,b in actions:
+            if a == v and scope[b] <= keys:
+                val = phrase(b)
+                parts.append(val+particle(val,"을를"))
+                used.update(scope[b])
+        if used != keys:
+            return None
+        return " ".join(parts+[verb_surface(nodes[v], relation)])
+
     def clause(keys, cond=False):
+        sentence = literal_clause(keys, "R6" if cond else None)
+        if sentence:
+            return sentence
         for v in nodes:
             if v not in keys:
                 continue
@@ -476,7 +605,7 @@ def korean(doc):
             text = "와 ".join(map(phrase, obj))
             parts.append(text + particle(text, "을를") if subj else text)
         parts.extend(phrase(a) for a, b in mods if b == v)
-        if "!" in marks(n) or n["proto"] == "E":
+        if n.get("polarity") == "NEG" or n["proto"] == "E":
             ending = "이면"
         else:
             ending = "하면" if subj or n["proto"] == "W" else "되면"
@@ -522,6 +651,29 @@ def korean(doc):
 
     def read(k):
         return clause(scope[k]) or phrase(k)
+    if any(n.get("litType") == "v" for n in nodes.values()):
+        chain = [e for e in edges if e["rel"] in ("R1","R4","R5","R6")]
+        if not chain:
+            text = literal_clause(set(nodes))
+            if text:
+                return text
+        elif all(a["to"] == b["from"] for a,b in zip(chain,chain[1:])):
+            units = [(e["from"],e["rel"]) for e in chain]+[(chain[-1]["to"],None)]
+            if set().union(*(scope[k] for k,_ in units)) == set(nodes):
+                parts = []
+                first, last = scope[units[0][0]], scope[units[-1][0]]
+                head = next(iter(nodes))
+                lead = head in last and len(last) > 1 and head not in first
+                if lead:                              # 문두 주제는 문장 맨 앞에 둔다
+                    parts.append(phrase(head))
+                for k,rel in units:
+                    text = literal_clause(scope[k] - ({head} if lead else set()),rel)
+                    if not text:
+                        text = read_condition(k) if rel == "R6" else read(k)
+                        if rel == "R4" and not text.endswith(("서","니까","때문에")):
+                            text += " 때문에"
+                    parts.append(text)
+                return " ".join(parts)
     if links("R4") or links("R6"):
         results, covered = [], set()
         for e in edges:
@@ -536,7 +688,8 @@ def korean(doc):
                 continue
             cause = read(a)
             cause = cause[:-1]+"기" if cause.endswith("다") else cause
-            results.append(prefix + cause+" 때문에 "+read(b))
+            join = " " if re.sub(r"\([^)]*\)$", "", cause).endswith(("어서","아서","져서","니까","때문에")) else " 때문에 "
+            results.append(prefix + cause + join + read(b))
         # 인과·조건 절 밖의 결선과 노드도 버리지 않는다.
         rest = [e for e in edges if e["rel"] not in ("R4", "R6")
                 and not (e["from"] in covered and e["to"] in covered)]

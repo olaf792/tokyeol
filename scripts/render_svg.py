@@ -76,6 +76,8 @@ REL_META: Dict[str, Dict[str, Any]] = {
 }
 
 LIT_META: Dict[str, Dict[str, str]] = {
+    "v": {"tag": "Lv", "ko": "술어", "dark": "#fb7185", "light": "#be123c"},
+    "t": {"tag": "Lt", "ko": "시각", "dark": "#2dd4bf", "light": "#0f766e"},
     "s": {"tag": "Ls", "ko": "문자열", "dark": "#38bdf8", "light": "#0284c7"},
     "n": {"tag": "Ln", "ko": "수치", "dark": "#34d399", "light": "#059669"},
     "d": {"tag": "Ld", "ko": "날짜", "dark": "#fbbf24", "light": "#d97706"},
@@ -183,11 +185,11 @@ THEMES: Dict[str, Dict[str, str]] = {
 # ---------------------------------------------------------------------------
 
 NODE_RE = re.compile(
-    r"^([A-Za-z]\w*):(W\d{2}|C[1-8](?:\+C[1-8](?:\+C[1-8])?|:\d+)?)(?:@(0(?:\.\d+)?|1(?:\.0+)?))?([<>])?(!)?([?*])?$"
+    r"^([A-Za-z]\w*):(W\d{2}|C[1-8](?:\+C[1-8](?:\+C[1-8])?|:\d+)?)(?:@(0(?:\.\d+)?|1(?:\.0+)?))?([<>])?([!\]])?([?*])?(})?$"
 )
 GROUP_RE = re.compile(r"^([A-Za-z]\w*)\s*=\s*\[([^\]]+)\]$")
 EDGE_RE = re.compile(
-    r"^([A-Za-z]\w*)\s*-\[(R[1-5])(?::(0(?:\.\d+)?|1(?:\.0+)?))?(?::(solid|dashed))?\]->\s*([A-Za-z]\w*)$"
+    r"^([A-Za-z]\w*)\s*-\[(R[1-6])(?::(0(?:\.\d+)?|1(?:\.0+)?))?(?::(solid|dashed))?\]->\s*([A-Za-z]\w*)$"
 )
 
 
@@ -221,10 +223,10 @@ def parse_tln(text: str, title: str = "") -> Dict[str, Any]:
 
         m = NODE_RE.match(line)
         if m:
-            nid, code, conf_s, tense_s, neg_s, mood_s = m.groups()
+            nid, code, conf_s, tense_s, neg_s, mood_s, exclaim = m.groups()
             word_id, primary, inner, tail, count = resolve_word_code(code)
             tense = "PAST" if tense_s == "<" else ("FUT" if tense_s == ">" else "PRES")
-            polarity = "NEG" if neg_s == "!" else "POS"
+            polarity = "NEG" if neg_s else "POS"
             mood = "INT" if mood_s == "?" else ("IMP" if mood_s == "*" else "DEC")
             node: Dict[str, Any] = {
                 "id": nid,
@@ -238,6 +240,10 @@ def parse_tln(text: str, title: str = "") -> Dict[str, Any]:
                 "polarity": polarity,
                 "mood": mood,
             }
+            if neg_s == "]":
+                node["negation"] = "ABILITY"
+            if exclaim:
+                node["exclaim"] = True
             if tail:
                 node["tail"] = tail
             nodes.append(node)
@@ -307,9 +313,11 @@ def format_node_tln(n: Dict[str, Any]) -> str:
     conf = float(n.get("confidence", 1.0))
     conf_s = f"@{conf:g}" if conf < 1.0 else ""
     tense_s = "<" if n.get("tense") == "PAST" else (">" if n.get("tense") == "FUT" else "")
-    neg_s = "!" if n.get("polarity") == "NEG" else ""
+    neg_s = "]" if n.get("negation") == "ABILITY" else "!" if n.get("polarity") == "NEG" else ""
     mood_s = "?" if n.get("mood") == "INT" else ("*" if n.get("mood") == "IMP" else "")
 
+    if n.get("exclaim"):
+        mood_s += "}"
     if kind == "literal":
         lt = n.get("litType", "s")
         val = str(n.get("value", ""))
@@ -858,6 +866,9 @@ def phase_marks_svg(
             f'<line x1="{rx:.1f}" y1="-4" x2="{rx:.1f}" y2="4" stroke="{c}" stroke-width="2.1" stroke-linecap="round" />'
         )
 
+    for flag, glyph, y in (("negation", "]", ry), ("exclaim", "}", -ry)):
+        if node.get(flag):
+            parts.append(f'<text data-mark="{flag}" x="10" y="{y+4:.1f}" fill="{c}" font-size="13" font-weight="bold">{glyph}</text>')
     if node.get("polarity") == "NEG":
         parts.append(
             f'<line x1="-6" y1="{ry:.1f}" x2="6" y2="{ry:.1f}" stroke="{c}" stroke-width="2.2" stroke-linecap="round" />'

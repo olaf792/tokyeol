@@ -87,7 +87,7 @@ SKIP_WORDS = {"될", "된다", "되다", "이다", "입니다", "할", "하다",
 DEFAULT_W = {"R1": 0.8, "R2": 0.8, "R3": 0.9, "R4": 0.8, "R5": 0.7, "R6": 0.8}
 
 TLN_NODE = re.compile(r"^([A-Za-z]\w*):(W\d{2}|C[1-8](?:\+C[1-8]|:\d+)?)"
-                      r"(?:@(0(?:\.\d+)?|1(?:\.0+)?))?([<>])?(!)?([?*])?$")
+                      r"(?:@(0(?:\.\d+)?|1(?:\.0+)?))?([<>])?([!\]])?([?*])?(})?$")
 TLN_GROUP = re.compile(r"^(G\d+)\s*=\s*\[([^\]]*)\]$")
 TLN_EDGE = re.compile(r"^([A-Za-z]\w*)\s*-\[(R[1-5])(?::([0-9.]+))?(?::(solid|dashed))?\]->\s*([A-Za-z]\w*)$")
 
@@ -122,11 +122,15 @@ def parse_tln(text: str, title: str | None = None) -> dict:
         if not line:
             continue
         if m := TLN_NODE.match(line):
-            nid, code, conf, tense, neg, mood = m.groups()
+            nid, code, conf, tense, neg, mood, exclaim = m.groups()
             doc["nodes"].append(make_node(
                 nid, code, conf if conf is not None else 1.0,
                 {"<": "PAST", ">": "FUT"}.get(tense, "PRES"), "NEG" if neg else "POS",
                 {"?": "INT", "*": "IMP"}.get(mood, "DEC")))
+            if neg == "]":
+                doc["nodes"][-1]["negation"] = "ABILITY"
+            if exclaim:
+                doc["nodes"][-1]["exclaim"] = True
         elif m := TLN_GROUP.match(line):
             members = [s.strip() for s in m.group(2).split(",") if s.strip()]
             doc["groups"].append({"id": m.group(1), "members": members})
@@ -335,7 +339,10 @@ LETTER2W = {ch: f"W{i + 1:02d}" for i, ch in enumerate(TKC_LETTERS)}
 W2LETTER = {w: ch for ch, w in LETTER2W.items()}
 GROUP_NAMES = "ABCFGHIJKLMOPRSTUVXZ"                 # Q Y N E D W 는 프로토콜 예약
 PROTO_IDS = {"Q": "REQ", "Y": "ACK", "N": "REJ", "E": "ERR", "D": "DONE", "W": "WAIT"}
-LIT_TYPES = {"s": "string", "n": "number", "d": "date", "p": "path", "u": "url", "c": "code"}
+LIT_TYPES = {"s": "string", "n": "number", "d": "date", "p": "path", "u": "url", "c": "code",
+             "v": "verb", "t": "time"}                        # v0.3
+SIGIL2LIT = {"^": "v", "$": "t", "&": "n"}                    # v0.3.5 1글자 리터럴 접두어
+LIT2SIGIL = {v: k for k, v in SIGIL2LIT.items()}
 REL2SYM = {"R1": "-", "R2": "|", "R3": "/", "R4": "=", "R5": "~", "R6": "+"}
 SYM2REL = {v: k for k, v in REL2SYM.items()}
 TKC_DEFAULT_WEIGHT = 0.7
@@ -356,16 +363,22 @@ ATOM2W = {}
 for _w, (_g, _p, _i, _c, _pos) in LEXICON.items():
     ATOM2W[f"{_p}:{_c}" if _c else (f"{_p}+{_i}" if _i else _p)] = _w
 
-MODS = r"[<>!?*]*"
+MODS_V02 = r"[<>!?*]*"
+MODS = r"[<>!?*\]}]*"                                    # v0.3.5: ']' 못(능력 부정) · '}' 감탄
 RE_TOKEN = re.compile(r'(?:"[^"]*"|[^\s;"])+')
 RE_PACKED = re.compile(r"^(?:[a-o]" + MODS + r"(?:@\d+|\d)?)+$")
 RE_PACKED_ITEM = re.compile(r"([a-o])(" + MODS + r")(@\d+|\d)?")
 # 확신도: '@<숫자>' 정밀형, 또는 방위 표지(< > ! ? *) 바로 뒤의 숫자 1자리 (grammar-v0.2.md 2.3절, 모든 노드 종류)
-CONF = r"(@\d+|(?<=[<>!?*])\d)?"
+CONF_V02 = r"(@\d+|(?<=[<>!?*])\d)?"
+CONF = r"(@\d+|(?<=[<>!?*\]}])\d)?"
 RE_NUMATOM = re.compile(r"^(7:\d+|[1-8]{1,3})(" + MODS + r")" + CONF + "$")
-RE_LIT_Q = re.compile(r'^L([spnduc]):"([^"]*)"(' + MODS + r")" + CONF + "$")
-RE_LIT = re.compile(r"^L([spnduc]):(.+?)(" + MODS + r")" + CONF + "$")
+RE_LIT_Q = re.compile(r'^L([spnducvt]):"([^"]*)"(' + MODS + r")" + CONF + "$")
+# 따옴표 없는 L*: 값은 v0.2 에서 ']'·'}' 로 끝날 수 있었으므로(URL 등) 새 표지를 읽지 않는다. 새 표지가 붙으면 따옴표로 출력한다.
+RE_LIT = re.compile(r"^L([spnducvt]):(.+?)(" + MODS_V02 + r")" + CONF_V02 + "$")
+RE_SIGIL_Q = re.compile(r'^([\^$&])"([^"]*)"(' + MODS + r")" + CONF + "$")
+RE_SIGIL = re.compile(r"^([\^$&])(.+?)(" + MODS + r")" + CONF + "$")
 RE_STR = re.compile(r'^"([^"]*)"(' + MODS + r")" + CONF + "$")
+RE_BARE_STR = re.compile(r"^([가-힣][가-힣0-9_]*)(" + MODS + r")" + CONF + "$")
 RE_PROTO = re.compile(r'^([QYNEDW])(\d*)(' + MODS + r')' + CONF + r'(?:"([^"]*)"|L([spnduc]):("[^"]*"|[^\s<>!?*@]+))?('
                       + MODS + r")" + CONF + "$")
 RE_GROUP = re.compile(r"^([A-Z])=([0-9A-Z,]+)$")
@@ -397,6 +410,10 @@ def _apply_mods(node, mods):
             node["tense"] = "FUT"
         elif ch == "!":
             node["polarity"] = "NEG"
+        elif ch == "]":                                   # polarity 는 NEG 로 두어 v0.2 판독기도 부정으로 읽는다
+            node["polarity"], node["negation"] = "NEG", "ABILITY"
+        elif ch == "}":
+            node["exclaim"] = True
         elif ch == "?":
             node["mood"] = "INT"
         elif ch == "*":
@@ -438,6 +455,110 @@ def atom_node(nid, code):
     if gloss:
         n["gloss"] = gloss
     return n
+
+
+# ---------------------------------------------------------------- v0.3: 암묵 결선
+# 절 = [수식·주체...] Lv [대상...], 절 사이는 단독 기호(+ = ~ -). 둘 다 v0.2 에서는 구문 오류였으므로 기존 TKC 와 겹치지 않는다.
+# 부사격 조사나 주제 은/는이 남은 Ls 는 주체일 수 없으므로 '|' 없이도 수식이다('경로'·'온도'처럼 겹치는 한 글자 로/도/만은 제외)
+RE_ADVERBIAL = re.compile(r".(?:에|에서|에게|한테|부터|까지|으로|처럼|만큼)(?:는|도|만)?$")
+
+
+def _topic(v):
+    final = (ord(v[-2]) - 0xAC00) % 28 if len(v) > 1 and "가" <= v[-2] <= "힣" else -1
+    return (v[-1:] == "은" and final > 0) or (v[-1:] == "는" and final == 0)
+
+
+def _default_mod(n):
+    """Lv 앞 노드의 기본 관계: 시각·수치·상태 낱자와 조사가 드러난 부사어·주제는 수식(R2), 나머지는 주체(R3)."""
+    if n.get("litType") == "s" and (RE_ADVERBIAL.search(n["value"]) or _topic(n["value"])):
+        return True
+    return (n.get("litType") in ("t", "n", "d") if n.get("kind") == "literal"
+            else n.get("kind") == "atom" and n.get("primary") == "C3")
+
+
+def _fronted(clause, forced=()):
+    first = clause[0] if clause else {}
+    return (first.get("litType") == "s" and _topic(first["value"]) and first["id"] not in forced
+            and any(n.get("litType") == "v" for n in clause)
+            and any(n["id"] not in forced and not _default_mod(n)
+                    for n in clause[1:[m.get("litType") for m in clause].index("v")]))
+
+
+def _infer_edges(nodes, breaks, forced):
+    def edge(a, b, rel):
+        return {"from": a, "to": b, "rel": rel, "weight": TKC_DEFAULT_WEIGHT, "style": "solid"}
+
+    bounds = [0] + [at for at, _ in breaks] + [len(nodes)]
+    groups, edges, units = [], [], []
+    # 문두 주제: 첫 절에 주체가 따로 있으면 맨 앞의 은/는 주제는 마지막 절의 것이다('원인은 [풀이 차서] 생긴 문제예요')
+    head = nodes[:1] if breaks and _fronted(nodes[:breaks[0][0]], forced) else []
+    for lo, hi in zip(bounds, bounds[1:]):
+        clause = nodes[lo:hi]
+        if head and lo == 0:
+            clause = clause[1:]
+        elif head and hi == len(nodes):
+            clause = head + clause
+        verbs = [n for n in clause if n.get("litType") == "v"]
+        if not clause or len(verbs) > 1 or (len(clause) > 1 and not verbs):
+            raise EncodeError("암묵 결선: 각 절은 노드 1개이거나 Lv 술어가 정확히 1개여야 함")
+        before = True
+        for n in clause:
+            if verbs and n is verbs[0]:
+                before = False
+            elif verbs:
+                v = verbs[0]["id"]
+                if n["id"] in forced or (before and _default_mod(n)):
+                    edges.append(edge(n["id"], v, "R2"))
+                else:
+                    edges.append(edge(n["id"], v, "R3") if before else edge(v, n["id"], "R3"))
+        if breaks and len(clause) > 1:
+            groups.append({"id": f"G{len(groups) + 1}", "members": [n["id"] for n in clause]})
+            units.append(groups[-1]["id"])
+        else:
+            units.append(clause[0]["id"])
+    for (_, sym), a, b in zip(breaks, units, units[1:]):
+        edges.append(edge(a, b, SYM2REL[sym]))
+    return groups, edges
+
+
+def _implicit_form(doc):
+    """암묵 결선으로 줄여 쓸 수 있으면 그 TKC, 아니면 None. 다시 파싱해 같은 IR 인지 확인한다."""
+    nodes, edges = doc["nodes"], doc["edges"]
+    if not edges or not any(n.get("litType") == "v" for n in nodes):
+        return None
+    pos = {n["id"]: i for i, n in enumerate(nodes)}
+    members = {g["id"]: g["members"] for g in doc.get("groups", [])}
+    links = {(e["from"], e["to"]): REL2SYM[e["rel"]] for e in edges if e["rel"] not in ("R2", "R3")}
+    if any(m not in pos for ms in members.values() for m in ms):
+        return None
+    units = {u: sorted(pos[m] for m in members.get(u, [u])) for pair in links for u in pair}
+    if not units:
+        units = {"": list(range(len(nodes)))}
+    last = max(units, key=lambda u: units[u][-1])
+    front = len(units) > 1 and len(units[last]) > 1 and units[last][0] == 0 and units[last][1] != 1
+    if front:
+        units[last] = units[last][1:]
+    order = sorted(units, key=lambda u: units[u])
+    if front:
+        units[order[0]] = [0] + units[order[0]]
+    mods = {e["from"] for e in edges if e["rel"] == "R2"}
+    out = []
+    for prev, u in zip([None] + order, order):
+        if prev is not None:
+            if (prev, u) not in links:
+                return None
+            out.append(links[prev, u])
+        seen_verb = False
+        for i in units[u]:
+            n = nodes[i]
+            seen_verb |= n.get("litType") == "v"
+            mark = n["id"] in mods and (seen_verb or not _default_mod(n))
+            out.append(_emit_implicit_node(n) + ("|" if mark else ""))
+    text = " ".join(out)
+    try:
+        return text if canonical(parse_tkc(text)) == canonical(doc) else None
+    except EncodeError:
+        return None
 
 
 # Compact frame, expanded TKC, Korean surface. Slots are reversible.
@@ -493,6 +614,7 @@ def frame(text, source, target):
 
 def parse_tkc(text: str, title: str | None = None) -> dict:
     nodes, groups, edges = [], [], []
+    breaks, forced, marked = [], set(), None              # v0.3 암묵 결선: 절 경계 · 수식 표지 '|'
     gmap = {}                                             # TKC 대문자 -> JSON 묶음 id
 
     def nid():
@@ -509,14 +631,45 @@ def parse_tkc(text: str, title: str | None = None) -> dict:
     if body.strip().startswith("%"):
         body = frame(body.strip(), 0, 1) or body
     for tok in RE_TOKEN.findall(body):
+        if marked is not None and len(nodes) != marked + 1:
+            raise EncodeError("수식 표지 '|' 는 노드 하나에만 붙일 수 있음")
+        marked = None
+        if tok in ("+", "=", "~", "-"):
+            breaks.append((len(nodes), tok))
+            continue
+        if len(tok) > 1 and tok.endswith("|"):
+            tok, marked = tok[:-1], len(nodes)
+            forced.add(f"n{marked}")
+        if tok.startswith("L:"):
+            tok = "Ls:" + tok[2:]
         if m := RE_LIT_Q.match(tok) or RE_LIT.match(tok):
             t, val, mods, c = m.groups()
+            if m.re is RE_LIT and _underscored(t, val):
+                val = val.replace("_", " ")
+            n = _base(nid(), "literal")
+            n.update({"litType": t, "value": val})
+            n["confidence"] = _conf(c)
+            nodes.append(_apply_mods(n, mods))
+        elif m := RE_SIGIL_Q.match(tok) or RE_SIGIL.match(tok):
+            sig, val, mods, c = m.groups()
+            if m.re is RE_SIGIL and val.endswith(("］", "｝")):
+                raise EncodeError("전각 방위 표지는 반각으로 변환하거나 값을 인용하세요")
+            t = SIGIL2LIT[sig]
+            if m.re is RE_SIGIL and _underscored(t, val):
+                val = val.replace("_", " ")
             n = _base(nid(), "literal")
             n.update({"litType": t, "value": val})
             n["confidence"] = _conf(c)
             nodes.append(_apply_mods(n, mods))
         elif m := RE_STR.match(tok):
             val, mods, c = m.groups()
+            n = _base(nid(), "literal")
+            n.update({"litType": "s", "value": val})
+            n["confidence"] = _conf(c)
+            nodes.append(_apply_mods(n, mods))
+        elif m := RE_BARE_STR.match(tok):
+            val, mods, c = m.groups()
+            val = val.replace("_", " ")
             n = _base(nid(), "literal")
             n.update({"litType": "s", "value": val})
             n["confidence"] = _conf(c)
@@ -560,8 +713,22 @@ def parse_tkc(text: str, title: str | None = None) -> dict:
         else:
             raise EncodeError(f"TKC 구문 오류: {tok}")
 
+    if marked is not None and len(nodes) != marked + 1:
+        raise EncodeError("수식 표지 '|' 는 노드 하나에만 붙일 수 있음")
+    verbs = sum(n.get("litType") == "v" for n in nodes)
+    if breaks or forced:
+        if edges or groups:
+            raise EncodeError("암묵 결선(단독 결선 기호·'|' 표지)과 명시 결선·묶음은 한 줄에 섞을 수 없음")
+        groups, edges = _infer_edges(nodes, breaks, forced)
+        inferred = True
+    elif verbs == 1 and not edges and not groups:
+        groups, edges = _infer_edges(nodes, [], set())
+        inferred = True
+    else:
+        inferred = False
+
     # 도착이 숫자인 결선: 노드 수가 10개 이하(번호가 모두 1자리)일 때만 '0|19' = 노드 1 + 축약 굵기 9 로 해석
-    for e in edges:
+    for e in ([] if inferred else edges):
         tok, w = e.pop("_tok"), e["weight"]
         if not e.pop("_abbrev") and isinstance(e["to"], str) and e["to"].isdigit():
             to = e["to"]
@@ -592,9 +759,54 @@ def _fmt_conf_digits(c):
 
 def _mods_of(n):
     s = {"PAST": "<", "FUT": ">"}.get(n.get("tense"), "")
-    s += "!" if n.get("polarity") == "NEG" else ""
+    if n.get("polarity") == "NEG":
+        s += "]" if n.get("negation") == "ABILITY" else "!"
     s += {"INT": "?", "IMP": "*"}.get(n.get("mood"), "")
+    s += "}" if n.get("exclaim") else ""
     return s
+
+
+def _underscored(t, v):
+    """따옴표 없는 값의 '_' 를 공백으로 읽는 타입. Ln 은 v0.2 단위('3_items')와 구별하려고 한글 값만."""
+    return t in ("v", "t") or (t == "n" and re.search(r"[가-힣]", v) is not None)
+
+
+def _sigil_quote_needed(v, sig, tail=""):
+    if v == "" or re.search(r'[\s;"@]', v):
+        return True
+    for suffix in ("", tail):
+        m = RE_SIGIL.match(f"{sig}{v}{suffix}")
+        if not m or m.group(2) != v:
+            return True
+    return False
+
+
+def _emit_implicit_node(n):
+    """암묵 결선 절 안의 노드 정규 출력: 한글 Ls(공백 0~1개)는 무따옴표 축약."""
+    if n.get("kind") == "literal" and n.get("litType") == "s":
+        v = str(n["value"])
+        c = n.get("confidence", 1.0)
+        mods = _mods_of(n)
+        tail = mods + (f"@{_fmt_conf_digits(c)}" if c < 1.0 else "")
+        if re.fullmatch(r"[가-힣][가-힣0-9 ]*", v) and v.count(" ") <= 1:
+            body = v.replace(" ", "_")
+            m = RE_BARE_STR.match(f"{body}{tail}")
+            if m and m.group(1) == body:
+                return f"{body}{tail}"
+    return emit_tkc({"nodes": [n], "edges": []})
+
+
+def _typed_literal(t, v, tail):
+    """Ls 를 뺀 리터럴의 정규 표기. v0.3.5: Lv(^)·Lt($)·한글 Ln(&)은 1글자 접두어 + 스마트 '_' / 따옴표."""
+    if t in LIT2SIGIL and (t != "n" or re.search(r"[가-힣]", v)):
+        sig = LIT2SIGIL[t]
+        if "_" not in v and v.count(" ") <= 1:
+            body = v.replace(" ", "_")
+            if not body.endswith(("］", "｝")) and not _sigil_quote_needed(body, sig, tail):
+                return f"{sig}{body}"
+        return f'{sig}"{v}"'
+    quoted = _quote_needed(v, t, tail) or ("_" in v and _underscored(t, v))
+    return f"L{t}:" + (f'"{v}"' if quoted else v)
 
 
 def _quote_needed(v, t=None, tail=""):
@@ -647,12 +859,13 @@ def emit_tkc(doc: dict) -> str:
             if t == "s":
                 out.append(f'"{v}"' + mods + conf)
             else:
-                out.append(f"L{t}:" + (f'"{v}"' if _quote_needed(v, t, mods + conf) else v) + mods + conf)
+                out.append(_typed_literal(t, v, mods + conf) + mods + conf)
         elif kind == "protocol":
             tok = n["proto"] + (n.get("ref") or "")
             pl, pt = n.get("payload"), n.get("payloadType", "s")
             if pl is not None:
-                tok += f'"{pl}"' if pt == "s" else f"L{pt}:" + (f'"{pl}"' if _quote_needed(pl) else pl)
+                quoted = _quote_needed(pl) or "]" in mods or "}" in mods
+                tok += f'"{pl}"' if pt == "s" else f"L{pt}:" + (f'"{pl}"' if quoted else pl)
             out.append(tok + mods + conf)
         else:
             raise EncodeError(f"알 수 없는 node.kind: {kind}")
@@ -693,6 +906,9 @@ def emit_tkc(doc: dict) -> str:
             ws = ":" + _fmt_conf_digits(w)
         out.append(idx[e["from"]] + REL2SYM[e["rel"]] + idx[e["to"]] + ws
                    + ("'" if e.get("style") == "dashed" else ""))
+    short = _implicit_form(doc)
+    if short:
+        return short
     full = " ".join(out)
     return frame(full, 1, 0) or full
 
@@ -728,7 +944,7 @@ def canonical(doc: dict):
         return sig[x]
 
     keep = ("kind", "word", "litType", "value", "proto", "ref", "payload", "payloadType",
-            "tense", "polarity", "mood")
+            "tense", "polarity", "mood", "negation", "exclaim")
     nodes = tuple(tuple((k, n.get(k)) for k in keep if n.get(k) is not None) + (("c", round(n.get("confidence", 1.0), 2)),)
                   for n in doc["nodes"])
     groups = frozenset(s(g) for g in gdict)
@@ -746,6 +962,8 @@ def validate(doc: dict) -> list[str]:
         errs.append("중복 id 존재")
     known = set(allids)
     for n in doc["nodes"]:
+        if n.get("litType") in ("v", "t") and not (n.get("value") or "").strip():
+            errs.append(f"{n['id']}: 빈 술어 또는 시각")
         if not 0.0 <= n["confidence"] <= 1.0:
             errs.append(f"{n['id']}: confidence 범위(0~1) 밖")
     for g in doc.get("groups", []):
@@ -766,7 +984,9 @@ def check_clause_closure(doc: dict) -> list[str]:
     nodes = {n["id"]: n for n in doc["nodes"]}
     gdict = {g["id"]: g for g in doc.get("groups", [])}
     edges = doc["edges"]
-    is_act = lambda x: x in nodes and nodes[x].get("kind", "atom") == "atom" and nodes[x].get("primary") == "C2"
+    def is_act(x):
+        node = nodes.get(x, {})
+        return node.get("litType") == "v" or node.get("primary") == "C2"
     r3 = lambda x: [e["to"] if e["from"] == x else e["from"] for e in edges
                     if e["rel"] == "R3" and x in (e["from"], e["to"])]
     r2_into = lambda x: [e["from"] for e in edges if e["rel"] == "R2" and e["to"] == x]
@@ -788,6 +1008,8 @@ def check_clause_closure(doc: dict) -> list[str]:
         # R6(조건)은 프로토콜·비-C2 술어의 R3 성분까지 모두 닫혀야 한다. R4 는 기존 판정(C2 만) 유지.
         in_clause = is_act if rel == "R4" else (lambda x: bool(r3(x)))
         for end in (e["from"], e["to"]):
+            if nodes.get(end, {}).get("litType") == "v" and r2_into(end):
+                errs.append(f"ERR_OPEN_CLAUSE: {end} 수식어를 절에 포함하세요")
             if in_clause(end) and r3(end):
                 errs.append(f"ERR_BARE_ACT_CAUSE: 행위 {end} 가 묶음 없이 {rel}({e['from']}->{e['to']}) 끝점에 직접 연결됨")
             if end not in gdict:

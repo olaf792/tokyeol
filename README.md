@@ -279,6 +279,24 @@ python -B codec/bench_codec.py --service --data codec/data/test_v01.jsonl
 
 ---
 
+## Codec v0.3.5 — 3~5라운드: 하이브리드 부분 분해 · 1글자 접두어 · P2 화행
+
+실전 테스트 2~5라운드(`codec/eval_live/`)에서 드러난 미분해 문장·토큰 오버헤드·화행 오류를 바탕으로, v0.3(P0·P1)과 v0.3.5(P1·P2)를 거쳐 규칙 코덱을 넓혔습니다. v0.1/v0.2 동작과 `test_v01` 기준선은 그대로 지킵니다.
+
+- **P0 하이브리드 부분 분해 (`codec/partial_parser.py`, `codec/backends.py`)**: 기존 규칙(`frame` → `RULES` → 정규식)이 모두 실패하면 곧바로 원문 전체 `Ls:"..."`로 포기하지 않고, 일반 한국어 문법 요소(대명사 주어, 시제·양태·화행 표지, 조사 탈락, 절 연결어미)만 추출해 국소 리터럴로 부분 분해합니다. 내용어는 사전 등록 없이 원문 부분문자열 리터럴(`Lv`/`Lt`/`Ln`/`Ls`)로 보존합니다. 3R 14문장 + 4R U1~U6(6문장) + 5R 신규 5문장 = **25/25 자동 분해**(폴백 0/25 · `strict_source` ok 25/25 · 왕복 25/25).
+- **다문장 자동 분리 (`codec/service.py`)**: 한 줄 입력이 여러 문장이면 `partial_parser.split_sentences()`로 나눠 한 줄=한 문장 TKC로 인코딩·복원합니다(3R 8턴 → 8/8 분리, 14줄).
+- **1글자 리터럴 접두어 + 스마트 `_`/따옴표 (`scripts/encode.py`, `scripts/decode.py`, `scripts/render_svg.py`, `spec/grammar-v0.3.5-draft.md`)**: `^` 술어(`Lv`) · `$` 시각(`Lt`) · `&` 한글 수치(`Ln`) · 한글 무따옴표 `Ls`(예: `^괜찮`, `$밤`, `포트_충돌`). 공백 1개는 `_`로, 2개 이상이거나 기호가 있으면 `"..."`로 씁니다. 새 리터럴 타입 `v`/`t`는 IR 스키마(`codec/schema/codec-io-v0.1.json`, `spec/format-v0.2.json`)와 데이터셋 게이트에 반영했습니다.
+- **P2 품질·화행**: 못 부정 `]`(`polarity=NEG`, `negation=ABILITY`), 감탄 `}`(`exclaim=true`), 문두 주제어 어순(`원인은 "DB 커넥션 풀" ^꽉_차 = ^생긴_문제예`), 화행 어미(`-게`, `-래`, `…어때요`) 복원. r4에서 남아 있던 B2-1·C2-1·C2-2 복원 오류(주제어 어순, `우산은 안 챙겼는데…`, `내가 살 것이다`)가 해소됐습니다.
+- **효과 (근사 토큰, `approx_tokens`)**:
+  - 3R 14문장: 원문 232t → r4 279t(+20.3%) → **r5 246t(+6.0%, -33t)**
+  - 4R U1~U6(6문장): 133t → 159t → **132t(-0.8%, -27t)** — 한국어 원문보다 짧음
+  - 5R 신규 5문장: 94t → **95t(+1.1%)**, 5/5 분해
+  - 실측 BPE(`cl100k_base`, 별도 probe): U1~U6 187→183(**-2.1%**), 5R 131→121(**-7.6%**), 3R 14문장 322→325(+0.9%)
+- **`test_v01` 134건**: OK 134/134 · IR 78/134 유지 · 리터럴 보존 165/229 → **186/229** · 원문 전체 리터럴 55 → **11** · 왕복 134/134 · 환각 0. 근사 토큰은 v0.2 3112 → **3351**로 r4 대비 **-58t**입니다(구조 분해가 늘어난 만큼 v0.2보다는 깁니다).
+- **추가 테스트**: `scripts/test_v03_clauses.py` 13/13 · `scripts/test_v03.py` 15/15 · `scripts/test_v035_p2.py` 3/3 — 전체 13개 테스트 파일이 통과합니다.
+
+---
+
 ## 저장소 구조
 
 ```text
@@ -289,8 +307,11 @@ conlang-lab/
 ├── llms-tokyeol.txt           # 외부 AI 학습용 원샷 규격서 (v0.2, 한국어)
 ├── llms-tokyeol.en.txt        # 외부 AI 학습용 원샷 규격서 (v0.2, English)
 ├── codec/                     # 코덱 v0.1 — 규칙 코덱·검증기·서비스·학습/평가·데이터셋·테스트 (위 Codec v0.1 섹션)
-│   └── eval_live/             # 실전 테스트 기록 (live_round1·2, round2_before.json, 1라운드 대화록)
+│   ├── partial_parser.py      # v0.3 하이브리드 부분 분해 파서 (Codec v0.3.5)
+│   └── eval_live/             # 실전 테스트 기록 (live_round1~5, round2/4_before.json, 1라운드 대화록)
 ├── spec/
+│   ├── grammar-v0.3.5-draft.md # 토결 v0.3.5 초안: 1글자 접두어 ^/$/& · P2 화행 (Codec v0.3.5)
+│   ├── grammar-v0.3-draft.md  # 토결 v0.3 초안: 하이브리드 부분 분해·Lv/Lt 리터럴·암묵 결선
 │   ├── grammar-v0.2.md        # 토결 v0.2 문법·TKC·어휘 확장·절 완결성 명세 (R6 조건 결선 포함)
 │   ├── reading-v0.2.md        # 시케-음운(Sike-Voice) 전용 발음 명세
 │   ├── format-v0.2.json       # v0.2 JSON IR 스키마 (JSON Schema 2020-12)
@@ -308,6 +329,9 @@ conlang-lab/
 │   ├── test_round2_d4.py      # 2라운드 디코더 D4·조건 결선 R6 테스트 (11개 통과)
 │   ├── test_round2_daily.py   # 2라운드 일상·구어체 단축 문형 테스트 (12문장·6턴)
 │   ├── test_compact.py        # % 단축 문형·압축률 검증
+│   ├── test_v03.py            # v0.3 부분 분해·Lv/Lt 리터럴 테스트 (15개 통과)
+│   ├── test_v03_clauses.py    # v0.3 절 분리·암묵 결선 테스트 (13개 통과)
+│   ├── test_v035_p2.py        # v0.3.5 못 부정·감탄·화행 테스트 (3개 통과)
 │   └── bench_tokens.py        # TLN vs TKC vs 한국어 토큰/문자 수 비교
 └── samples/
     ├── hello_tokyeol.svg      # v0.1 샘플: 안녕, 토결 (dark)

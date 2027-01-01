@@ -1,0 +1,600 @@
+{
+  "baseline": "v0.2",
+  "v02_manifest": {
+    "file_count": 36,
+    "sha256_rel_hash": "05b88c49ed2f9565122d7448e19dac442178b7c6afadcc34f232544d48e3aa90"
+  },
+  "test_v01": {
+    "n": 134,
+    "status": {
+      "ok": 134,
+      "repaired": 0,
+      "fallback": 0,
+      "reject": 0
+    },
+    "ir_match": 78,
+    "literal_recall": [
+      165,
+      229
+    ],
+    "literal_lossless": [
+      229,
+      229
+    ],
+    "stable": 134,
+    "decoded": 134,
+    "whole_literal": 55,
+    "literal_violations": 0,
+    "ref_violations": 0,
+    "tokens": {
+      "approx": [
+        2535,
+        3100
+      ]
+    },
+    "token_saving": {
+      "approx": -0.22287968441814598
+    }
+  },
+  "live_round3_14sents_summary": {
+    "turns": 8,
+    "sentences": 14,
+    "auto_decomposed": 0,
+    "whole_fallback": 14,
+    "ko_tokens": 232,
+    "auto_tokens": 288,
+    "auto_vs_ko_pct": 24.1
+  },
+  "live_round3_turns": [
+    {
+      "id": "live-r3-t01",
+      "scene_id": "A1",
+      "ko_intended": "다음 주 월요일 오전 10시에 잡았던 디자인 검토 미팅을 목요일 오후 4시로 옮겨도 될까요?",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"다음 주 월요일 오전 10시에 잡았던 디자인 검토 미팅을 목요일 오후 4시로 옮겨도 될까요?\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 51,
+            "nonspace_chars": 38,
+            "approx_tokens": 37
+          },
+          "auto": {
+            "chars": 56,
+            "nonspace_chars": 43,
+            "approx_tokens": 41
+          },
+          "auto_vs_ko_token_pct": 10.8
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "A1",
+          "ko": "다음 주 월요일 오전 10시에 잡았던 디자인 검토 미팅을 목요일 오후 4시로 옮겨도 될까요?",
+          "v02_auto_tkc": "Ls:\"다음 주 월요일 오전 10시에 잡았던 디자인 검토 미팅을 목요일 오후 4시로 옮겨도 될까요?\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 51,
+              "nonspace_chars": 38,
+              "approx_tokens": 37
+            },
+            "auto": {
+              "chars": 56,
+              "nonspace_chars": 43,
+              "approx_tokens": 41
+            },
+            "manual": {
+              "chars": 59,
+              "nonspace_chars": 45,
+              "approx_tokens": 43
+            },
+            "auto_vs_ko_token_pct": 10.8,
+            "manual_vs_ko_token_pct": 16.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t02",
+      "scene_id": "A2",
+      "ko_intended": "그날 오전에 병원 예약이 있어요. 목요일 오후 두 시쯤이면 괜찮아요.",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"그날 오전에 병원 예약이 있어요. 목요일 오후 두 시쯤이면 괜찮아요.\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 38,
+            "nonspace_chars": 29,
+            "approx_tokens": 29
+          },
+          "auto": {
+            "chars": 43,
+            "nonspace_chars": 34,
+            "approx_tokens": 33
+          },
+          "auto_vs_ko_token_pct": 13.8
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "A2-1",
+          "ko": "그날 오전에 병원 예약이 있어요.",
+          "v02_auto_tkc": "Ls:\"그날 오전에 병원 예약이 있어요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 18,
+              "nonspace_chars": 14,
+              "approx_tokens": 14
+            },
+            "auto": {
+              "chars": 23,
+              "nonspace_chars": 19,
+              "approx_tokens": 18
+            },
+            "manual": {
+              "chars": 19,
+              "nonspace_chars": 15,
+              "approx_tokens": 15
+            },
+            "auto_vs_ko_token_pct": 28.6,
+            "manual_vs_ko_token_pct": 7.1
+          }
+        },
+        {
+          "sent_id": "A2-2",
+          "ko": "목요일 오후 두 시쯤이면 괜찮아요.",
+          "v02_auto_tkc": "Ls:\"목요일 오후 두 시쯤이면 괜찮아요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 19,
+              "nonspace_chars": 15,
+              "approx_tokens": 15
+            },
+            "auto": {
+              "chars": 24,
+              "nonspace_chars": 20,
+              "approx_tokens": 19
+            },
+            "manual": {
+              "chars": 19,
+              "nonspace_chars": 14,
+              "approx_tokens": 14
+            },
+            "auto_vs_ko_token_pct": 26.7,
+            "manual_vs_ko_token_pct": -6.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t03",
+      "scene_id": "A3",
+      "ko_intended": "그럼 목요일 오후 2시로 확정할게요. 늦어져서 죄송합니다.",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"그럼 목요일 오후 2시로 확정할게요. 늦어져서 죄송합니다.\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 32,
+            "nonspace_chars": 26,
+            "approx_tokens": 26
+          },
+          "auto": {
+            "chars": 37,
+            "nonspace_chars": 31,
+            "approx_tokens": 30
+          },
+          "auto_vs_ko_token_pct": 15.4
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "A3-1",
+          "ko": "그럼 목요일 오후 2시로 확정할게요.",
+          "v02_auto_tkc": "Ls:\"그럼 목요일 오후 2시로 확정할게요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 20,
+              "nonspace_chars": 16,
+              "approx_tokens": 16
+            },
+            "auto": {
+              "chars": 25,
+              "nonspace_chars": 21,
+              "approx_tokens": 20
+            },
+            "manual": {
+              "chars": 25,
+              "nonspace_chars": 19,
+              "approx_tokens": 18
+            },
+            "auto_vs_ko_token_pct": 25.0,
+            "manual_vs_ko_token_pct": 12.5
+          }
+        },
+        {
+          "sent_id": "A3-2",
+          "ko": "늦어져서 죄송합니다.",
+          "v02_auto_tkc": "Ls:\"늦어져서 죄송합니다.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 11,
+              "nonspace_chars": 10,
+              "approx_tokens": 10
+            },
+            "auto": {
+              "chars": 16,
+              "nonspace_chars": 15,
+              "approx_tokens": 14
+            },
+            "manual": {
+              "chars": 16,
+              "nonspace_chars": 14,
+              "approx_tokens": 14
+            },
+            "auto_vs_ko_token_pct": 40.0,
+            "manual_vs_ko_token_pct": 40.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t04",
+      "scene_id": "B1",
+      "ko_intended": "방금부터 결제 API 타임아웃이 세 번 연속으로 났어요. 서버 로그 좀 같이 봐 주실래요?",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"방금부터 결제 API 타임아웃이 세 번 연속으로 났어요. 서버 로그 좀 같이 봐 주실래요?\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 50,
+            "nonspace_chars": 37,
+            "approx_tokens": 35
+          },
+          "auto": {
+            "chars": 55,
+            "nonspace_chars": 42,
+            "approx_tokens": 39
+          },
+          "auto_vs_ko_token_pct": 11.4
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "B1-1",
+          "ko": "방금부터 결제 API 타임아웃이 세 번 연속으로 났어요.",
+          "v02_auto_tkc": "Ls:\"방금부터 결제 API 타임아웃이 세 번 연속으로 났어요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 31,
+              "nonspace_chars": 24,
+              "approx_tokens": 22
+            },
+            "auto": {
+              "chars": 36,
+              "nonspace_chars": 29,
+              "approx_tokens": 26
+            },
+            "manual": {
+              "chars": 39,
+              "nonspace_chars": 31,
+              "approx_tokens": 29
+            },
+            "auto_vs_ko_token_pct": 18.2,
+            "manual_vs_ko_token_pct": 31.8
+          }
+        },
+        {
+          "sent_id": "B1-2",
+          "ko": "서버 로그 좀 같이 봐 주실래요?",
+          "v02_auto_tkc": "Ls:\"서버 로그 좀 같이 봐 주실래요?\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 18,
+              "nonspace_chars": 13,
+              "approx_tokens": 13
+            },
+            "auto": {
+              "chars": 23,
+              "nonspace_chars": 18,
+              "approx_tokens": 17
+            },
+            "manual": {
+              "chars": 15,
+              "nonspace_chars": 12,
+              "approx_tokens": 12
+            },
+            "auto_vs_ko_token_pct": 30.8,
+            "manual_vs_ko_token_pct": -7.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t05",
+      "scene_id": "B2",
+      "ko_intended": "원인은 DB 커넥션 풀이 꽉 차서 생긴 문제예요. 재시작하면 일단은 풀릴 것 같습니다.",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"원인은 DB 커넥션 풀이 꽉 차서 생긴 문제예요. 재시작하면 일단은 풀릴 것 같습니다.\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 48,
+            "nonspace_chars": 36,
+            "approx_tokens": 35
+          },
+          "auto": {
+            "chars": 53,
+            "nonspace_chars": 41,
+            "approx_tokens": 39
+          },
+          "auto_vs_ko_token_pct": 11.4
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "B2-1",
+          "ko": "원인은 DB 커넥션 풀이 꽉 차서 생긴 문제예요.",
+          "v02_auto_tkc": "Ls:\"원인은 DB 커넥션 풀이 꽉 차서 생긴 문제예요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 27,
+              "nonspace_chars": 20,
+              "approx_tokens": 19
+            },
+            "auto": {
+              "chars": 32,
+              "nonspace_chars": 25,
+              "approx_tokens": 23
+            },
+            "manual": {
+              "chars": 21,
+              "nonspace_chars": 15,
+              "approx_tokens": 14
+            },
+            "auto_vs_ko_token_pct": 21.1,
+            "manual_vs_ko_token_pct": -26.3
+          }
+        },
+        {
+          "sent_id": "B2-2",
+          "ko": "재시작하면 일단은 풀릴 것 같습니다.",
+          "v02_auto_tkc": "Ls:\"재시작하면 일단은 풀릴 것 같습니다.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 20,
+              "nonspace_chars": 16,
+              "approx_tokens": 16
+            },
+            "auto": {
+              "chars": 25,
+              "nonspace_chars": 21,
+              "approx_tokens": 20
+            },
+            "manual": {
+              "chars": 23,
+              "nonspace_chars": 19,
+              "approx_tokens": 19
+            },
+            "auto_vs_ko_token_pct": 25.0,
+            "manual_vs_ko_token_pct": 18.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t06",
+      "scene_id": "B3",
+      "ko_intended": "재시작 전에 커넥션 누수부터 막아야 해요. 제가 직접 패치를 올릴게요.",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"재시작 전에 커넥션 누수부터 막아야 해요. 제가 직접 패치를 올릴게요.\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 39,
+            "nonspace_chars": 30,
+            "approx_tokens": 30
+          },
+          "auto": {
+            "chars": 44,
+            "nonspace_chars": 35,
+            "approx_tokens": 34
+          },
+          "auto_vs_ko_token_pct": 13.3
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "B3-1",
+          "ko": "재시작 전에 커넥션 누수부터 막아야 해요.",
+          "v02_auto_tkc": "Ls:\"재시작 전에 커넥션 누수부터 막아야 해요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 23,
+              "nonspace_chars": 18,
+              "approx_tokens": 18
+            },
+            "auto": {
+              "chars": 28,
+              "nonspace_chars": 23,
+              "approx_tokens": 22
+            },
+            "manual": {
+              "chars": 27,
+              "nonspace_chars": 22,
+              "approx_tokens": 22
+            },
+            "auto_vs_ko_token_pct": 22.2,
+            "manual_vs_ko_token_pct": 22.2
+          }
+        },
+        {
+          "sent_id": "B3-2",
+          "ko": "제가 직접 패치를 올릴게요.",
+          "v02_auto_tkc": "Ls:\"제가 직접 패치를 올릴게요.\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 15,
+              "nonspace_chars": 12,
+              "approx_tokens": 12
+            },
+            "auto": {
+              "chars": 20,
+              "nonspace_chars": 17,
+              "approx_tokens": 16
+            },
+            "manual": {
+              "chars": 28,
+              "nonspace_chars": 22,
+              "approx_tokens": 20
+            },
+            "auto_vs_ko_token_pct": 33.3,
+            "manual_vs_ko_token_pct": 66.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t07",
+      "scene_id": "C1",
+      "ko_intended": "밤에 비 온다던데 우산 챙겼어요?",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"밤에 비 온다던데 우산 챙겼어요?\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 18,
+            "nonspace_chars": 14,
+            "approx_tokens": 14
+          },
+          "auto": {
+            "chars": 23,
+            "nonspace_chars": 19,
+            "approx_tokens": 18
+          },
+          "auto_vs_ko_token_pct": 28.6
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "C1",
+          "ko": "밤에 비 온다던데 우산 챙겼어요?",
+          "v02_auto_tkc": "Ls:\"밤에 비 온다던데 우산 챙겼어요?\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 18,
+              "nonspace_chars": 14,
+              "approx_tokens": 14
+            },
+            "auto": {
+              "chars": 23,
+              "nonspace_chars": 19,
+              "approx_tokens": 18
+            },
+            "manual": {
+              "chars": 25,
+              "nonspace_chars": 20,
+              "approx_tokens": 20
+            },
+            "auto_vs_ko_token_pct": 28.6,
+            "manual_vs_ko_token_pct": 42.9
+          }
+        }
+      ]
+    },
+    {
+      "id": "live-r3-t08",
+      "scene_id": "C2",
+      "ko_intended": "우산은 못 챙겼는데, 퇴근하고 삼겹살 어때요? 제가 살게요!",
+      "turn_level_unsplit": {
+        "tkc": "Ls:\"우산은 못 챙겼는데, 퇴근하고 삼겹살 어때요? 제가 살게요!\"",
+        "status": "ok",
+        "whole_fallback": true,
+        "metrics": {
+          "ko": {
+            "chars": 33,
+            "nonspace_chars": 26,
+            "approx_tokens": 26
+          },
+          "auto": {
+            "chars": 38,
+            "nonspace_chars": 31,
+            "approx_tokens": 30
+          },
+          "auto_vs_ko_token_pct": 15.4
+        }
+      },
+      "sentences": [
+        {
+          "sent_id": "C2-1",
+          "ko": "우산은 못 챙겼는데, 퇴근하고 삼겹살 어때요?",
+          "v02_auto_tkc": "Ls:\"우산은 못 챙겼는데, 퇴근하고 삼겹살 어때요?\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 25,
+              "nonspace_chars": 20,
+              "approx_tokens": 20
+            },
+            "auto": {
+              "chars": 30,
+              "nonspace_chars": 25,
+              "approx_tokens": 24
+            },
+            "manual": {
+              "chars": 32,
+              "nonspace_chars": 26,
+              "approx_tokens": 26
+            },
+            "auto_vs_ko_token_pct": 20.0,
+            "manual_vs_ko_token_pct": 30.0
+          }
+        },
+        {
+          "sent_id": "C2-2",
+          "ko": "제가 살게요!",
+          "v02_auto_tkc": "Ls:\"제가 살게요!\"",
+          "whole_fallback": true,
+          "metrics": {
+            "ko": {
+              "chars": 7,
+              "nonspace_chars": 6,
+              "approx_tokens": 6
+            },
+            "auto": {
+              "chars": 12,
+              "nonspace_chars": 11,
+              "approx_tokens": 10
+            },
+            "manual": {
+              "chars": 14,
+              "nonspace_chars": 12,
+              "approx_tokens": 11
+            },
+            "auto_vs_ko_token_pct": 66.7,
+            "manual_vs_ko_token_pct": 83.3
+          }
+        }
+      ]
+    }
+  ]
+}
